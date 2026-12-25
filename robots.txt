@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://metal-huang.github.io/sitemap.xml
+Sitemap: https://metal-huang.github.io/opencode/sitemap.xml

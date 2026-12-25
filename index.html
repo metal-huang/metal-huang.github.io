@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>metal-huang — Open-Source Tools &amp; Engineering Reports</title>
+  <meta name="description" content="Open-source engineering reports and AI coding agent tooling by metal-huang, including the opencode tool-call doom-loop incident report, 14-harness prior-art review, and opencode-doom-loop-detector.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://metal-huang.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="metal-huang">
+  <meta property="og:title" content="metal-huang — Open-Source Tools &amp; Engineering Reports">
+  <meta property="og:description" content="Engineering reports and AI coding agent tooling, including opencode-doom-loop-detector and the 14-harness loop-detection review.">
+  <meta property="og:url" content="https://metal-huang.github.io/">
+  <meta property="og:image" content="https://metal-huang.github.io/opencode/doom-loop-report/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="metal-huang — Open-Source Tools &amp; Engineering Reports">
+  <meta name="twitter:description" content="Engineering reports and AI coding agent tooling, including opencode-doom-loop-detector and the 14-harness loop-detection review.">
+  <meta name="twitter:image" content="https://metal-huang.github.io/opencode/doom-loop-report/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "metal-huang",
+    "url": "https://metal-huang.github.io/",
+    "author": {
+      "@type": "Person",
+      "name": "metal-huang",
+      "url": "https://github.com/metal-huang"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #1d4ed8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --link: #60a5fa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main {
+      max-width: 820px;
+      margin: 56px auto;
+      padding: 0 24px;
+    }
+    h1 { font-size: 28px; line-height: 1.25; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); margin: 0 0 28px; }
+    h2 { font-size: 16px; margin: 28px 0 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+    .card p:last-child { margin-bottom: 0; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>metal-huang</h1>
+    <p class="lead">Open-source AI coding agent tooling and source-level engineering reports.</p>
+
+    <h2>Reports &amp; Projects</h2>
+
+    <article class="card">
+      <h3><a href="/opencode/doom-loop-report/">OpenCode Tool-Call Loop Incident &amp; Detection Report</a></h3>
+      <p>Call-by-call analysis of a 199-call real agent loop, four detection signals (A/B/C/D), 49 external community loop reports, and replay evidence for PR #61328 and <code>opencode-doom-loop-detector</code>.</p>
+      <div class="links">
+        <a href="/opencode/doom-loop-report/">Interactive report</a>
+        <a href="/opencode/doom-loop-report/prior-art.html">14-harness prior-art review</a>
+        <a href="https://github.com/metal-huang/opencode-doom-loop-detector">GitHub</a>
+        <a href="https://www.npmjs.com/package/opencode-doom-loop-detector">npm</a>
+        <a href="https://github.com/anomalyco/opencode/pull/61328">PR #61328</a>
+        <a href="https://github.com/anomalyco/opencode/issues/59339">Issue #59339</a>
+        <a href="https://github.com/anomalyco/opencode/issues/61578">Issue #61578</a>
+      </div>
+    </article>
+
+    <footer>
+      <a href="https://github.com/metal-huang">GitHub Profile</a>
+      <a href="/robots.txt">robots.txt</a>
+      <a href="/sitemap.xml">sitemap.xml</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/opencode/sitemap.xml">opencode/sitemap.xml</a>
+    </footer>
+  </main>
+</body>
+</html>

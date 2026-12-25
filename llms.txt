@@ -1,0 +1,19 @@
+# metal-huang.github.io
+
+> Engineering notes, incident reports, and open-source tools by metal-huang.
+
+## Featured Research & Plugin
+
+- [OpenCode Tool-Call Loop Incident & Detection Report](https://metal-huang.github.io/opencode/doom-loop-report/): Call-by-call analysis of a 199-call AI agent tool-call loop in opencode, four detection signals (A/B/C/D), 49 external community loop reports, and replay evidence.
+- [Prior-Art Review of 14 Agent Harnesses](https://metal-huang.github.io/opencode/doom-loop-report/prior-art.html): Source-level comparison of loop detection across 14 agent harnesses and call-by-call replays of earlier opencode PRs.
+- [opencode-doom-loop-detector (GitHub)](https://github.com/metal-huang/opencode-doom-loop-detector): Standalone doom-loop detection plugin for opencode v2.
+- [opencode-doom-loop-detector (npm)](https://www.npmjs.com/package/opencode-doom-loop-detector): Install via `opencode plugin add opencode-doom-loop-detector@latest`.
+- [Upstream PR #61328](https://github.com/anomalyco/opencode/pull/61328): Built-in opencode v2 detector implementation.
+- [Upstream Issue #59339](https://github.com/anomalyco/opencode/issues/59339) and [Issue #61578](https://github.com/anomalyco/opencode/issues/61578): Tracked v2 doom-loop incidents.
+
+## Sitemaps & Discovery
+
+- [Root sitemap](https://metal-huang.github.io/sitemap.xml)
+- [OpenCode report sitemap](https://metal-huang.github.io/opencode/sitemap.xml)
+- [OpenCode report llms.txt](https://metal-huang.github.io/opencode/llms.txt)
+- [robots.txt](https://metal-huang.github.io/robots.txt)
