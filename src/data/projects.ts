@@ -127,4 +127,44 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'npm', href: 'https://www.npmjs.com/package/opencode-doom-loop-detector' },
     ],
   },
+  {
+    id: 'smart-read',
+    name: 'smart-read',
+    href: '/posts/smart-read/',
+    category: 'tools',
+    categoryLabel: 'CLI & Hardware',
+    categoryLabelZh: 'CLI 与硬件工具',
+    role: 'Progressive Markdown reader (CLI & MCP)',
+    roleZh: '结构化渐进式文档阅读器（CLI & MCP）',
+    summary:
+      'Structure-aware progressive Markdown reader serving both terminal CLI and MCP stdio from one zero-dependency bundle. Slices documents along their live heading tree with real byte budgets, BM25 search, and zero vector database.',
+    summaryZh:
+      '单二进制同时承接终端 CLI 与 MCP stdio 的结构化渐进式 Markdown 阅读器，零运行时依赖、无向量库：先拿带源行号、体积与线索词的目录，再按需下钻或 BM25 检索，避免长文档撑爆上下文。',
+    installCmd: 'npx -y smart-read serve',
+    featured: true,
+    links: [
+      { label: 'Architecture note', labelZh: '架构笔记', href: '/posts/smart-read/' },
+      { label: 'GitHub', href: 'https://github.com/metal-huang/smart-read' },
+      { label: 'npm', href: 'https://www.npmjs.com/package/smart-read' },
+    ],
+  },
+  {
+    id: 'opendeck-streamdock293',
+    name: 'opendeck-streamdock293',
+    href: 'https://github.com/metal-huang/opendeck-streamdock293',
+    category: 'tools',
+    categoryLabel: 'CLI & Hardware',
+    categoryLabelZh: 'CLI 与硬件工具',
+    role: 'Rust HID driver plugin for StreamDock 293 / 293V2',
+    roleZh: 'StreamDock 293 / 293V2 原生 Rust 硬件驱动插件',
+    summary:
+      'Native 5x3 (15 LCD key) OpenDeck hardware device plugin written in Rust for Mirabox StreamDock 293 and 293V2 (USB 0x5500:0x1001), implementing 512-byte CRT v3 HID reports, 180-degree rotated 100x100 JPEG tiles, and per-image STP pacing.',
+    summaryZh:
+      '面向 Mirabox StreamDock 293 / 293V2（USB 0x5500:0x1001）的 5x3（15 枚 LCD 键）OpenDeck 原生 Rust 硬件插件，完整实现 512 字节 CRT v3 HID 协议、180 度旋转 100x100 JPEG 键面推送与逐帧 STP 节流提交。',
+    featured: true,
+    links: [
+      { label: 'GitHub', href: 'https://github.com/metal-huang/opendeck-streamdock293' },
+      { label: 'OpenDeck', href: 'https://github.com/nekename/OpenDeck' },
+    ],
+  },
 ]

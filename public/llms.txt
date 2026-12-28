@@ -20,5 +20,11 @@
 
 ## Writing
 
+- SmartRead: Progressive Markdown Reading Without Vector Databases: https://metal-huang.github.io/posts/smart-read/
 - Analyzing a 199-Call Agent Tool-Call Loop in OpenCode: https://metal-huang.github.io/posts/opencode-doom-loop-detection/
 - Shipping Isolated E2E, Pre-Install Audits, and Three Plugins for DeepSeek Harness: https://metal-huang.github.io/posts/dsh-plugin-ecosystem/
+
+## Additional Open-Source Projects
+
+- smart-read (CLI & MCP progressive Markdown reader): https://github.com/metal-huang/smart-read · https://www.npmjs.com/package/smart-read
+- opendeck-streamdock293 (Rust HID hardware plugin for Mirabox StreamDock 293 / 293V2): https://github.com/metal-huang/opendeck-streamdock293
