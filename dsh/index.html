@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DeepSeek Harness (DSH) Open-Source Plugins &amp; Plugin Toolchain — metal-huang</title>
+  <title>DeepSeek Harness (DSH) Open-Source Plugins &amp; Plugin Toolchain</title>
   <meta name="description" content="Open-source DeepSeek Harness (DSH) plugins and authoring toolchain by metal-huang: dsh-workspace-split (live multi-session grid), dsh-session-recap (pure-Node fork-aware recaps), dsh-prompt-wit (context-aware prompt completion), and dsh-plugin-toolchain (4-layer, 14-package security audit, isolated E2E &amp; paired A/B benchmark kit).">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://metal-huang.github.io/dsh/">
   <link rel="alternate" type="text/plain" href="llms.txt" title="LLM summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/assets/site.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="metal-huang">
   <meta property="og:title" content="DeepSeek Harness (DSH) Open-Source Plugins &amp; Plugin Toolchain">
@@ -74,171 +78,307 @@
     ]
   }
   </script>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --link: #1d4ed8;
-      --code-bg: #f1f5f9;
-      --tag-bg: #eff6ff;
-      --tag-text: #1d4ed8;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
-        --border: #334155;
-        --link: #60a5fa;
-        --code-bg: #0f172a;
-        --tag-bg: #1e3a8a;
-        --tag-text: #bfdbfe;
-      }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { max-width: 960px; margin: 44px auto 64px; padding: 0 24px; }
-    .crumb { font-size: 13px; margin: 0 0 14px; color: var(--muted); }
-    h1 { font-size: 30px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
-    .lead { color: var(--muted); margin: 0 0 28px; font-size: 15.5px; }
-    h2 { font-size: 17px; margin: 32px 0 12px; letter-spacing: -0.01em; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
-    .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-    .card h3 { margin: 0; font-size: 17px; }
-    .badge { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--tag-bg); color: var(--tag-text); }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
-    pre { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--code-bg); overflow-x: auto; font: 12.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
-    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
-    pre code { background: none; padding: 0; }
-    a { color: var(--link); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; margin-top: auto; }
-    table { border-collapse: collapse; width: 100%; font-size: 13.5px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
-    tr:last-child td { border-bottom: none; }
-    .faq h3 { font-size: 15px; margin: 18px 0 4px; }
-    .faq p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
-  </style>
 </head>
 <body>
-  <main>
-    <p class="crumb"><a href="/">&larr; metal-huang</a></p>
-    <h1>DeepSeek Harness (DSH) Plugins &amp; Plugin Toolchain</h1>
-    <p class="lead">Open-source plugins and engineering tooling built for <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness (DSH)</a>: three end-user workspace plugins and a 4-layer, 14-package testing, offline security auditing, and paired A/B benchmarking toolchain for plugin authors.</p>
-
-    <h2>End-User Plugins</h2>
-    <div class="grid">
-      <article class="card">
-        <div class="card-head">
-          <h3><a href="https://github.com/metal-huang/dsh-workspace-split">dsh-workspace-split</a></h3>
-          <span class="badge">UI Workspace</span>
-        </div>
-        <p>Keep several <strong>live</strong> DSH sessions side by side in a resizable grid (up to 5&times;6 tiles). Every cell supports full composer input, image/file attachments, model &amp; reasoning selection, in-tile permission approvals, project pinning, and per-tile zoom persistence.</p>
-        <pre><code>dsh plugin add @metal-huang/dsh-workspace-split</code></pre>
-        <div class="links">
-          <a href="https://github.com/metal-huang/dsh-workspace-split">GitHub</a>
-          <a href="https://www.npmjs.com/package/@metal-huang/dsh-workspace-split">npm</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <h3><a href="https://github.com/metal-huang/dsh-session-recap">dsh-session-recap</a></h3>
-          <span class="badge">Pure Node.js</span>
-        </div>
-        <p>Fork-aware session recaps mounted natively inside DSH 0.3+ <code>SessionPanel</code> (with an identical right-margin dock fallback on DSH 0.2.2), sidebar fork-tree nesting, and automatic naming for diverged branches — with <strong>zero Python or external CLI dependencies</strong>.</p>
-        <pre><code>dsh plugin add dsh-session-recap</code></pre>
-        <div class="links">
-          <a href="https://github.com/metal-huang/dsh-session-recap">GitHub</a>
-          <a href="https://www.npmjs.com/package/dsh-session-recap">npm</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <h3><a href="https://github.com/metal-huang/dsh-prompt-wit">dsh-prompt-wit</a></h3>
-          <span class="badge">Composer AI</span>
-        </div>
-        <p>Context-aware prompt completion (Prompt Wit / 妙思) inside the DSH composer. Disambiguates terse follow-up drafts using full conversation context without restating settled background, edits in place, supports two-step intent distillation, four output styles, and one-click revert.</p>
-        <pre><code>dsh plugin add dsh-prompt-wit</code></pre>
-        <div class="links">
-          <a href="https://github.com/metal-huang/dsh-prompt-wit">GitHub</a>
-          <a href="https://www.npmjs.com/package/dsh-prompt-wit">npm</a>
-        </div>
-      </article>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="wordmark" href="/">metal-huang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/dsh/" aria-current="page" data-i18n="nav_dsh">DSH Plugins</a>
+          <a href="/dsh/toolchain/" data-i18n="nav_toolchain">Toolchain</a>
+          <a href="/opencode/doom-loop-report/" data-i18n="nav_opencode">OpenCode Report</a>
+        </nav>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+      </div>
     </div>
+  </header>
 
-    <h2>Plugin Authoring &amp; Verification Toolchain</h2>
-    <article class="card">
-      <div class="card-head">
-        <h3><a href="/dsh/toolchain/">dsh-plugin-toolchain</a></h3>
-        <span class="badge">4 Layers &middot; 14 Packages</span>
+  <main>
+    <section class="doc-head">
+      <h1 data-i18n="h1">DeepSeek Harness plugins and verification toolchain</h1>
+      <p data-i18n="intro">Open-source workspace plugins and authoring infrastructure for <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness (DSH)</a>: three production plugins for multi-session work, fork-tree recaps, and composer disambiguation, backed by a 4-layer, 14-package auditing, isolated E2E, and benchmarking kit.</p>
+      <div class="head-links">
+        <a href="/dsh/toolchain/" data-i18n="head_toolchain_link">Read the 14-package toolchain guide</a>
+        <a href="https://github.com/metal-huang/dsh-plugin-toolchain">dsh-plugin-toolchain</a>
       </div>
-      <p>The engineering, zero-execution pre-install security auditing, software state-isolated E2E testing, and interleaved A/B latency benchmarking toolchain for DSH plugin authors. Distinct from system compiler/SDK managers: <code>dsh-plugin-toolchain</code> audits npm plugin tarballs before install, runs isolated <code>dsh web</code> + scripted mock LLM Playwright suites without touching real <code>~/.dsh</code>, and verifies publish contracts.</p>
-      <pre><code>dsh plugin add dsh-plugin-toolchain
-npx dsh-plugin-toolchain audit &lt;npm-package-spec&gt; --deps-tree
-npx dsh-plugin-toolchain init --dir . --profile e2e</code></pre>
-      <div class="links">
-        <a href="/dsh/toolchain/">Architecture &amp; 14-package matrix</a>
-        <a href="https://github.com/metal-huang/dsh-plugin-toolchain">GitHub</a>
-        <a href="https://www.npmjs.com/package/dsh-plugin-toolchain">npm</a>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 data-i18n="sec_plugins">End-user plugins</h2>
+        <p class="section-note" data-i18n="sec_plugins_note">Desktop and web profiles share the same npm builds</p>
       </div>
-    </article>
 
-    <h2>At-a-Glance Matrix</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Package</th>
-          <th>Primary role</th>
-          <th>Key differentiator</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>@metal-huang/dsh-workspace-split</code></td>
-          <td>Multi-session live split grid</td>
-          <td>Every cell is a live typable composer with in-tile approvals &amp; project pinning</td>
-        </tr>
-        <tr>
-          <td><code>dsh-session-recap</code></td>
-          <td>Fork-aware recaps &amp; fork tree</td>
-          <td>Pure Node.js (zero Python), separates branch work from inherited parent history</td>
-        </tr>
-        <tr>
-          <td><code>dsh-prompt-wit</code></td>
-          <td>Context-aware draft completion</td>
-          <td>Disambiguates follow-up instructions in place (not a static snippet library)</td>
-        </tr>
-        <tr>
-          <td><code>dsh-plugin-toolchain</code></td>
-          <td>Plugin audit, E2E &amp; bench kit</td>
-          <td>14 composable packages across L0–L3; zero-execution tarball audit &amp; paired A/B bench</td>
-        </tr>
-      </tbody>
-    </table>
+      <ol class="entry-list">
+        <li class="entry-row">
+          <div class="entry-meta">
+            <h3><a href="https://github.com/metal-huang/dsh-workspace-split">dsh-workspace-split</a></h3>
+            <p class="entry-role" data-i18n="split_role">Multi-session live grid</p>
+            <div class="entry-links">
+              <a href="https://github.com/metal-huang/dsh-workspace-split">GitHub</a>
+              <a href="https://www.npmjs.com/package/@metal-huang/dsh-workspace-split">npm</a>
+            </div>
+          </div>
+          <div class="entry-body">
+            <p data-i18n="split_desc">Run several <strong>live</strong> DSH sessions side by side in a resizable grid (up to 5&times;6 tiles). Every cell carries a full composer with image and file attachments, model and reasoning selectors, slash commands, in-tile permission approvals, session or project pinning, and persistent per-tile zoom.</p>
+            <div class="cmd-line">
+              <code>dsh plugin add @metal-huang/dsh-workspace-split</code>
+              <button type="button" class="copy-btn" data-copy="dsh plugin add @metal-huang/dsh-workspace-split" data-i18n-copy>Copy</button>
+            </div>
+          </div>
+        </li>
 
-    <section class="faq">
-      <h2>FAQ</h2>
-      <h3>Is <code>dsh-plugin-toolchain</code> a local compiler or system toolchain manager?</h3>
-      <p>No. It is a testing, pre-install security auditing, state-isolated E2E, and benchmarking kit specifically for <strong>DeepSeek Harness (DSH) plugin authors and users</strong>. See the <a href="/dsh/toolchain/">14-package architecture guide</a> for the full breakdown.</p>
+        <li class="entry-row">
+          <div class="entry-meta">
+            <h3><a href="https://github.com/metal-huang/dsh-session-recap">dsh-session-recap</a></h3>
+            <p class="entry-role" data-i18n="recap_role">Fork-aware recaps, pure Node.js</p>
+            <div class="entry-links">
+              <a href="https://github.com/metal-huang/dsh-session-recap">GitHub</a>
+              <a href="https://www.npmjs.com/package/dsh-session-recap">npm</a>
+            </div>
+          </div>
+          <div class="entry-body">
+            <p data-i18n="recap_desc">Read-only fork-aware session recaps mounted natively inside DSH 0.3+ <code>SessionPanel</code> (with an identical right-margin dock fallback on DSH 0.2.2), sidebar fork-tree nesting, and automatic naming for diverged branches. Runs in <strong>pure Node.js with zero Python or external CLI dependencies</strong>.</p>
+            <div class="cmd-line">
+              <code>dsh plugin add dsh-session-recap</code>
+              <button type="button" class="copy-btn" data-copy="dsh plugin add dsh-session-recap" data-i18n-copy>Copy</button>
+            </div>
+          </div>
+        </li>
 
-      <h3>How is <code>dsh-prompt-wit</code> different from static prompt snippet plugins?</h3>
-      <p>Snippet libraries expand fixed templates with placeholders. <code>dsh-prompt-wit</code> reads the active conversation thread to resolve ambiguous references (such as "fix that" or "keep the same schema") into an explicit next instruction while preserving exact code identifiers, paths, and numbers.</p>
+        <li class="entry-row">
+          <div class="entry-meta">
+            <h3><a href="https://github.com/metal-huang/dsh-prompt-wit">dsh-prompt-wit</a></h3>
+            <p class="entry-role" data-i18n="wit_role">Composer prompt disambiguation</p>
+            <div class="entry-links">
+              <a href="https://github.com/metal-huang/dsh-prompt-wit">GitHub</a>
+              <a href="https://www.npmjs.com/package/dsh-prompt-wit">npm</a>
+            </div>
+          </div>
+          <div class="entry-body">
+            <p data-i18n="wit_desc">Context-aware prompt completion (Prompt Wit / 妙思) inside the DSH composer. Turns terse follow-up drafts into explicit next instructions using the active thread without restating settled background, preserving paths, numbers, and code identifiers verbatim via a read-only side call with one-click revert.</p>
+            <div class="cmd-line">
+              <code>dsh plugin add dsh-prompt-wit</code>
+              <button type="button" class="copy-btn" data-copy="dsh plugin add dsh-prompt-wit" data-i18n-copy>Copy</button>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
 
-      <h3>Does <code>dsh-session-recap</code> require Python or external zstd binaries?</h3>
-      <p>No. It runs in pure Node.js using built-in zstd decoding (Node 22.15+) and never mutates the underlying session log.</p>
+    <section class="section">
+      <div class="section-header">
+        <h2 data-i18n="sec_toolchain">Plugin authoring and security toolchain</h2>
+        <p class="section-note" data-i18n="sec_toolchain_note">4 layers, 14 composable npm packages</p>
+      </div>
 
-      <h3>How are these plugins tested?</h3>
-      <p>All three plugins use <a href="/dsh/toolchain/"><code>dsh-plugin-toolchain</code></a> (<code>dsh-plugin-e2e</code>, <code>dsh-isolated-env</code>, <code>dsh-llm-mock</code>, and <code>dsh-plugin-publish-check</code>) so browser and API tests run against throwaway isolated <code>DSH_HOME</code> instances with zero real API keys.</p>
+      <ol class="entry-list">
+        <li class="entry-row">
+          <div class="entry-meta">
+            <h3><a href="/dsh/toolchain/">dsh-plugin-toolchain</a></h3>
+            <p class="entry-role" data-i18n="tc_role">Audit, isolated E2E, and A/B bench</p>
+            <div class="entry-links">
+              <a href="/dsh/toolchain/" data-i18n="tc_arch_link">Architecture guide</a>
+              <a href="https://github.com/metal-huang/dsh-plugin-toolchain">GitHub</a>
+              <a href="https://www.npmjs.com/package/dsh-plugin-toolchain">npm</a>
+            </div>
+          </div>
+          <div class="entry-body">
+            <p data-i18n="tc_desc">Pure-JS host entry inside DSH (native <code>SkillProvider</code> plus 5 read-only Agent tools, zero browser dependencies) and tiered workspace bootstrapper for plugin repos. Distinct from local compiler/SDK managers: it performs zero-execution npm tarball security audits, runs isolated <code>dsh web</code> + scripted mock LLM Playwright suites without touching real <code>~/.dsh</code>, and runs paired interleaved A/B latency benchmarks.</p>
+            <div class="cmd-line">
+              <code>npx dsh-plugin-toolchain audit &lt;npm-package-spec&gt; --deps-tree</code>
+              <button type="button" class="copy-btn" data-copy="npx dsh-plugin-toolchain audit <npm-package-spec> --deps-tree" data-i18n-copy>Copy</button>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 data-i18n="sec_matrix">Package comparison</h2>
+      </div>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th data-i18n="th_pkg">Package</th>
+              <th data-i18n="th_role">Primary role</th>
+              <th data-i18n="th_diff">Key differentiator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-pkg">@metal-huang/dsh-workspace-split</td>
+              <td data-i18n="m_split_role">Multi-session live split grid</td>
+              <td data-i18n="m_split_diff">Every cell is a live typable composer with in-tile approvals and project pinning</td>
+            </tr>
+            <tr>
+              <td class="col-pkg">dsh-session-recap</td>
+              <td data-i18n="m_recap_role">Fork-aware recaps and fork tree</td>
+              <td data-i18n="m_recap_diff">Pure Node.js (zero Python), separates branch work from inherited parent history</td>
+            </tr>
+            <tr>
+              <td class="col-pkg">dsh-prompt-wit</td>
+              <td data-i18n="m_wit_role">Context-aware draft completion</td>
+              <td data-i18n="m_wit_diff">Disambiguates follow-up drafts in place with fact-fidelity checks, not a static snippet library</td>
+            </tr>
+            <tr>
+              <td class="col-pkg">dsh-plugin-toolchain</td>
+              <td data-i18n="m_tc_role">Plugin audit, E2E, and bench kit</td>
+              <td data-i18n="m_tc_diff">14 composable packages across L0 to L3 with zero-execution tarball audits and paired A/B benchmarks</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 data-i18n="sec_faq">Frequently asked questions</h2>
+      </div>
+      <dl class="faq-list">
+        <div class="faq-item">
+          <dt data-i18n="q1">Is <code>dsh-plugin-toolchain</code> a local compiler or system toolchain manager?</dt>
+          <dd data-i18n="a1">No. It is a testing, pre-install security auditing, software state-isolated E2E, and benchmarking kit built exclusively for <strong>DeepSeek Harness (DSH) plugins</strong>. See the <a href="/dsh/toolchain/">14-package architecture guide</a> for every layer.</dd>
+        </div>
+        <div class="faq-item">
+          <dt data-i18n="q2">How is <code>dsh-prompt-wit</code> different from static prompt snippet plugins?</dt>
+          <dd data-i18n="a2">Snippet libraries expand fixed templates with placeholders. <code>dsh-prompt-wit</code> reads the active conversation to resolve ambiguous references (such as "fix that" or "keep the same schema") into an explicit next instruction while keeping exact code identifiers, file paths, and numbers verbatim.</dd>
+        </div>
+        <div class="faq-item">
+          <dt data-i18n="q3">Does <code>dsh-session-recap</code> require Python or external zstd binaries?</dt>
+          <dd data-i18n="a3">No. It runs in pure Node.js using built-in zstd decoding (Node 22.15+) and never mutates or appends turns to the underlying session log.</dd>
+        </div>
+        <div class="faq-item">
+          <dt data-i18n="q4">How are these plugins verified before release?</dt>
+          <dd data-i18n="a4">All three plugins are verified with <a href="/dsh/toolchain/"><code>dsh-plugin-toolchain</code></a> (<code>dsh-plugin-e2e</code>, <code>dsh-isolated-env</code>, <code>dsh-llm-mock</code>, and <code>dsh-plugin-publish-check</code>) against throwaway isolated <code>DSH_HOME</code> instances with zero real API keys.</dd>
+        </div>
+      </dl>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <span data-i18n="footer_note">DeepSeek Harness Open-Source Ecosystem by metal-huang</span>
+    <a href="https://github.com/metal-huang">github.com/metal-huang</a>
+  </footer>
+
+  <script>
+    (function () {
+      var ZH = {
+        title: 'DeepSeek Harness（DSH）开源插件生态与工具链',
+        nav_dsh: 'DSH 插件生态',
+        nav_toolchain: '工具链架构',
+        nav_opencode: 'OpenCode 报告',
+        h1: 'DeepSeek Harness 插件生态与验证工具链',
+        intro: '面向 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness（DSH）</a> 的开源插件与工程基建：包含三款覆盖多会话分屏、分叉树回顾与上下文补全的生产级插件，以及四层 14 包的离线安全验货、状态隔离 E2E 与交替配对基准工具链。',
+        head_toolchain_link: '查看 14 包工具链架构指南',
+        sec_plugins: '终端用户插件',
+        sec_plugins_note: '桌面端与 Web 端共用同一份 npm 构建产物',
+        split_role: '多会话实时分屏网格',
+        split_desc: '在同一窗口内将多个<strong>正在运行</strong>的 DSH 会话并排成可拖拽缩放网格（最高 5&times;6 格）。每个格子都具备完整输入框、图片与文件附件、模型与推理等级选择、斜杠命令、格内权限审批、按会话或按项目钉住，以及持久化单格缩放。',
+        recap_role: '分叉感知回顾，纯 Node.js',
+        recap_desc: '面向 DSH 分叉工作流的只读会话回顾：在 DSH 0.3+ 原生挂载至右侧 <code>SessionPanel</code>（DSH 0.2.2 自动同位降级），支持侧栏分叉树折叠嵌套与发散分支自动起名。<strong>纯 Node.js 实现，零 Python 或外部 CLI 依赖</strong>。',
+        wit_role: '输入框上下文提示词消歧',
+        wit_desc: 'DSH 输入框内的上下文提示词补全（妙思 / Prompt Wit）。基于当前会话上下文把随手写的短草稿补全为清晰的下一句指令，不复述既定背景，逐字保留路径、版本号与代码标识符；通过只读旁路调用完成，不污染主会话且支持一键回退。',
+        sec_toolchain: '插件研发与安全验证工具链',
+        sec_toolchain_note: '4 层分层架构，14 个可按需组合的 npm 包',
+        tc_role: '离线安全验货、隔离 E2E 与 A/B 基准',
+        tc_arch_link: '架构与 14 包说明',
+        tc_desc: '装入 DSH 宿主时仅含纯 JS 极轻入口（原生 <code>SkillProvider</code> + 5 个只读 Agent 工具，零浏览器依赖），并按需向插件仓库引导测试层级。它与本地编译器或 SDK 管理器完全无关，专用于装前零执行 npm 包安全审计、不触碰真实 <code>~/.dsh</code> 的状态隔离 Playwright E2E，以及交替配对 A/B 延迟基准。',
+        sec_matrix: '生态项目速览对比',
+        th_pkg: 'npm 包名',
+        th_role: '核心定位',
+        th_diff: '关键差异点',
+        m_split_role: '多会话实时分屏网格',
+        m_split_diff: '每格均为可实时输入的完整会话，支持格内审批与项目钉住',
+        m_recap_role: '分叉感知回顾与侧栏分叉树',
+        m_recap_diff: '纯 Node.js 零 Python 依赖，精准切分继承历史与分支自有进展',
+        m_wit_role: '上下文感知草稿补全与消歧',
+        m_wit_diff: '就地消解上下文指代并做事实保真校验，而非静态提示词模板库',
+        m_tc_role: '插件审计、E2E 与基准工具链',
+        m_tc_diff: 'L0 到 L3 共 14 包按需组合，支持装前零执行解包审计与配对基准',
+        sec_faq: '常见问题',
+        q1: '<code>dsh-plugin-toolchain</code> 是本地编译器或系统工具链管理器吗？',
+        a1: '不是。它是专门面向 <strong>DeepSeek Harness（DSH）插件</strong> 的研发测试、装前安全验货、软件状态隔离 E2E 与性能基准工具链。完整分层清单见 <a href="/dsh/toolchain/">14 包工具链架构指南</a>。',
+        q2: '<code>dsh-prompt-wit</code> 和普通静态提示词模板插件有什么区别？',
+        a2: '静态模板库只做占位符替换；<code>dsh-prompt-wit</code> 会读取当前会话上下文，把「按刚才说的改」「沿用上面结构」这类省略指代补全为明确指令，同时强制逐字保留文件路径、版本号、数字与代码标识符。',
+        q3: '<code>dsh-session-recap</code> 需要安装 Python 或外部 zstd 命令行吗？',
+        a3: '不需要。它完全基于 Node.js 22.15+ 内置 zstd 解码能力运行，且所有回顾请求均为只读旁路调用，不会改写或污染原会话记录。',
+        q4: '这三款插件是如何完成发版前验证的？',
+        a4: '三款插件均接入 <a href="/dsh/toolchain/"><code>dsh-plugin-toolchain</code></a>（<code>dsh-plugin-e2e</code>、<code>dsh-isolated-env</code>、<code>dsh-llm-mock</code>、<code>dsh-plugin-publish-check</code>），在一次性隔离 <code>DSH_HOME</code> 与本地 Mock LLM 下完成浏览器与接口回归，无需真实 API Key。',
+        footer_note: 'DeepSeek Harness 开源生态 · 由 metal-huang 维护'
+      };
+      var EN = { title: document.title };
+      var nodes = document.querySelectorAll('[data-i18n]');
+      for (var i = 0; i < nodes.length; i++) {
+        EN[nodes[i].getAttribute('data-i18n')] = nodes[i].innerHTML;
+      }
+      var curLang = 'en';
+      function updateCopyLabels() {
+        var cbtns = document.querySelectorAll('[data-i18n-copy]');
+        for (var i = 0; i < cbtns.length; i++) {
+          if (cbtns[i].getAttribute('data-copied') !== 'true') {
+            cbtns[i].textContent = curLang === 'zh' ? '复制' : 'Copy';
+          }
+        }
+      }
+      function applyLang(lang, persist) {
+        curLang = lang === 'zh' ? 'zh' : 'en';
+        var dict = curLang === 'zh' ? ZH : EN;
+        document.documentElement.lang = curLang === 'zh' ? 'zh-CN' : 'en';
+        document.documentElement.setAttribute('data-lang', curLang);
+        document.title = dict.title;
+        for (var j = 0; j < nodes.length; j++) {
+          var key = nodes[j].getAttribute('data-i18n');
+          if (dict[key] !== undefined) nodes[j].innerHTML = dict[key];
+        }
+        var btns = document.querySelectorAll('[data-set-lang]');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].setAttribute('aria-pressed', btns[k].getAttribute('data-set-lang') === curLang ? 'true' : 'false');
+        }
+        updateCopyLabels();
+        if (persist) {
+          try { localStorage.setItem('mh_site_lang', curLang); } catch (e) {}
+        }
+      }
+      var params = new URLSearchParams(location.search);
+      var qLang = params.get('lang');
+      var saved = null;
+      try { saved = localStorage.getItem('mh_site_lang'); } catch (e) {}
+      var initLang = (qLang === 'zh' || qLang === 'en')
+        ? qLang
+        : (saved === 'zh' || saved === 'en')
+          ? saved
+          : ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+      if (initLang === 'zh') applyLang('zh', false);
+      var langBtns = document.querySelectorAll('[data-set-lang]');
+      for (var b = 0; b < langBtns.length; b++) {
+        langBtns[b].addEventListener('click', function () {
+          applyLang(this.getAttribute('data-set-lang'), true);
+        });
+      }
+      var copyBtns = document.querySelectorAll('.copy-btn');
+      for (var c = 0; c < copyBtns.length; c++) {
+        copyBtns[c].addEventListener('click', function () {
+          var btn = this;
+          var text = btn.getAttribute('data-copy');
+          if (!text || !navigator.clipboard) return;
+          navigator.clipboard.writeText(text).then(function () {
+            btn.setAttribute('data-copied', 'true');
+            btn.textContent = curLang === 'zh' ? '已复制' : 'Copied';
+            setTimeout(function () {
+              btn.removeAttribute('data-copied');
+              btn.textContent = curLang === 'zh' ? '复制' : 'Copy';
+            }, 1600);
+          });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
