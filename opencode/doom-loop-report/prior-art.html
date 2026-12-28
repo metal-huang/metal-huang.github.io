@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prior Art: How 14 Agent Harnesses Detect Tool-Call Loops</title>
+<meta name="description" content="Source-level comparison of tool-call loop detection across 14 AI agent harnesses (opencode, kimi-code, deepseek-harness, gemini-cli, OpenClaw, Cline, Roo Code, crewAI, AutoGPT, takt, Claude Code, Codex, pi, AgentSight) plus call-by-call PR replays.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://metal-huang.github.io/opencode/doom-loop-report/prior-art.html">
+<link rel="alternate" type="text/plain" href="llms.txt" title="LLM summary">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="opencode-doom-loop-detector">
+<meta property="og:title" content="Prior Art: How 14 Agent Harnesses Detect Tool-Call Loops">
+<meta property="og:description" content="HEAD-pinned source-level review of 14 AI agent harnesses, stranded opencode PR replays, and the Signals A–D design behind opencode-doom-loop-detector v0.4.0.">
+<meta property="og:url" content="https://metal-huang.github.io/opencode/doom-loop-report/prior-art.html">
+<meta property="og:image" content="https://metal-huang.github.io/opencode/doom-loop-report/og-card.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="OpenCode doom-loop detection: 14-harness prior-art comparison and Signals A-D">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prior Art: How 14 Agent Harnesses Detect Tool-Call Loops">
+<meta name="twitter:description" content="Source-level review of 14 agent harnesses and call-by-call PR replays behind opencode-doom-loop-detector v0.4.0.">
+<meta name="twitter:image" content="https://metal-huang.github.io/opencode/doom-loop-report/og-card.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Prior Art: How 14 Agent Harnesses Detect Tool-Call Loops",
+  "description": "Source-level comparison of tool-call loop detection across 14 AI agent harnesses, call-by-call replays of earlier opencode PRs on a 199-call real incident, and design rationale for PR #61328 and opencode-doom-loop-detector v0.4.0.",
+  "inLanguage": "en",
+  "url": "https://metal-huang.github.io/opencode/doom-loop-report/prior-art.html",
+  "mainEntityOfPage": "https://metal-huang.github.io/opencode/doom-loop-report/prior-art.html",
+  "image": "https://metal-huang.github.io/opencode/doom-loop-report/og-card.png",
+  "datePublished": "2026-10-12",
+  "dateModified": "2026-12-28",
+  "author": {
+    "@type": "Person",
+    "name": "metal-huang",
+    "url": "https://github.com/metal-huang"
+  },
+  "keywords": [
+    "agent harness loop detection",
+    "opencode doom_loop",
+    "opencode-doom-loop-detector",
+    "gemini-cli LoopDetectionService",
+    "OpenClaw tool-loop",
+    "Cline LoopDetectionTracker"
+  ],
+  "relatedLink": [
+    "https://metal-huang.github.io/opencode/doom-loop-report/",
+    "https://github.com/metal-huang/opencode-doom-loop-detector",
+    "https://www.npmjs.com/package/opencode-doom-loop-detector",
+    "https://github.com/anomalyco/opencode/pull/61328",
+    "https://github.com/anomalyco/opencode/issues/59339",
+    "https://github.com/anomalyco/opencode/issues/61578"
+  ]
+}
+</script>
+<style>
+  body{width:min(100%,clamp(1160px,70vw,1760px));margin:24px auto;padding:0 24px;box-sizing:border-box;font:14.5px/1.62 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1a1a1a;background:#fff}
+  .topnav,.footnav{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:#555;padding:10px 0;border-bottom:1px solid #e5e5e5;margin-bottom:18px}
+  .footnav{border-bottom:none;border-top:1px solid #e5e5e5;margin-top:36px;padding-top:16px}
+  .topnav a,.footnav a{color:#0969da;text-decoration:none}
+  .topnav a:hover,.footnav a:hover{text-decoration:underline}
+  h1{font-size:24px;line-height:1.3} h2{font-size:19px;margin-top:32px} h3{font-size:16px}
+  .note{color:#555;font-size:14px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;display:block;overflow-x:auto}
+  th,td{border:1px solid #ddd;padding:6px 8px;vertical-align:top;text-align:left}
+  th{background:#f5f5f4}
+  code{background:#f3f3f2;padding:1px 4px;border-radius:3px;font-size:12.5px}
+  pre{background:#f7f7f6;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px}
+  pre code{background:none;padding:0}
+  .lang-toggle{position:fixed;top:14px;right:16px;background:#fff;border:1px solid #ccc;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;z-index:10}
+  .zh{display:none}
+  body[data-lang="zh"] .en{display:none}
+  body[data-lang="zh"] .zh{display:block}
+  ul,ol{padding-left:22px}
+</style>
+</head>
+<body>
+<button class="lang-toggle" onclick="document.body.dataset.lang=document.body.dataset.lang==='zh'?'en':'zh'">EN / 中文</button>
+<nav class="topnav" aria-label="Related links">
+  <a href="./">&larr; Incident &amp; Detection Report</a>
+  <a href="https://github.com/metal-huang/opencode-doom-loop-detector" target="_blank" rel="noopener">GitHub (opencode-doom-loop-detector)</a>
+  <a href="https://www.npmjs.com/package/opencode-doom-loop-detector" target="_blank" rel="noopener">npm package</a>
+  <a href="https://github.com/anomalyco/opencode/pull/61328" target="_blank" rel="noopener">PR #61328</a>
+  <a href="https://github.com/anomalyco/opencode/issues/59339" target="_blank" rel="noopener">Issue #59339</a>
+  <a href="https://github.com/anomalyco/opencode/issues/61578" target="_blank" rel="noopener">Issue #61578</a>
+</nav>
+
+<h1><span class="en">Prior art: how agent harnesses detect tool-call loops</span><span class="zh">先行实现：各家 Agent 如何检测工具调用循环</span></h1>
+<p class="note"><span class="en">A source-level review of 14 agent harnesses, HEAD-pinned (October 2026). Self-contained: we read every mechanism below in the project's own repository at the recorded commit.</span><span class="zh">对 14 个 Agent 工具的源码级调研，HEAD 核实（2026 年 10 月）。本文自包含：以下每条机制均在对应项目的仓库中按所记录的 commit 实读确认。</span></p>
+
+<h2><span class="en">1. Why this review exists</span><span class="zh">1. 调研由来</span></h2>
+<p><span class="en">In a real session, an agent polled the same three git commands about 200 times over ~87 minutes. It kept going after the user interrupted, and only stopped when the user switched models. The commands rotated (status → diff --stat → diff file), so no three consecutive calls ever matched. That shape — periodic rotation — is what most existing detectors miss. We reviewed how other harnesses detect loops before designing our own.</span><span class="zh">一次真实会话中，Agent 在约 87 分钟内轮询同三条 git 命令约 200 次，用户打断无效，最后靠切换模型才停止。这些命令是轮换的（status → diff --stat → diff file），任意连续三次都不相同。这种「周期轮换」形态正是多数现有检测器漏掉的。因此在设计自己的检测器之前，我们先调研了各家的做法。</span></p>
+
+<h2><span class="en">2. The incident's shape: from chaos to a metronome</span><span class="zh">2. 事故的形态：从混沌到节拍器</span></h2>
+<p><span class="en">We encoded the 200 loop calls into four symbols. S=<code>git status --short</code> (85), D=<code>git diff [file]</code> (53), T=<code>git diff --stat</code> (49), V=variants (13). The timeline shows three clear phases:</span><span class="zh">把 200 次循环调用编码为符号：S=<code>git status --short</code>（85 次）、D=<code>git diff [file]</code>（53 次）、T=<code>git diff --stat</code>（49 次）、V=写法变体（13 次），时序呈现三个相位：</span></p>
+<pre>[0..49]    VSDVTDVDTVVSVVTVDSVDSDVVDSTVDSVDSTDSTDSTDSTDSTDSTD
+[50..99]   STDSTDSTDSTDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDST
+[100..149] SDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSD
+[150..199] STSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDSTSDST</pre>
+<ul>
+  <li><span class="en"><b>Chaotic probing (calls 0–30, ~6 min).</b> All 13 command variants occur here. The model is trying new spellings to prove it is doing something new.</span><span class="zh"><b>混沌试探（第 0–30 次，约 6 分钟）。</b>全部 13 个变体都集中在这里，模型在「换花样自证」。</span></li>
+  <li><span class="en"><b>Period-3 rotation (calls 31–63, D→S→T ×11).</b> The first stable cycle, 33 calls with zero variants.</span><span class="zh"><b>周期 3 轮换（第 31–63 次，D→S→T ×11）。</b>第一次收敛出稳定循环，33 次调用零变体。</span></li>
+  <li><span class="en"><b>Period-4 metronome (calls 64–199, S→D→S→T ×34, 68% of the loop).</b> 136 calls over ~30 minutes. Both user interrupts land inside this phase and do not even shift the phase. The model's actions no longer follow the input.</span><span class="zh"><b>周期 4 节拍器（第 64–199 次，S→D→S→T ×34，占循环 68%）。</b>136 次调用约 30 分钟。两次用户打断都落在这一段，连相位偏移都没有——模型的行动已与输入脱钩。</span></li>
+</ul>
+<p><span class="en">The important consequence: entropy <i>decreases</i> over time. Variants vanish after the first 15% of the loop. The model does not get messier, it gets more regular. A detector based on spotting variation or on adjacent repeats cannot see the metronome phase at all.</span><span class="zh">关键推论：熵随时间<b>下降</b>——变体在开头 15% 之后归零。模型不是越转越乱，而是越转越「整齐」。靠「识别变化」或「相邻重复」的检测器，在节拍器相位里完全失明。</span></p>
+
+<h2><span class="en">3. The unified comparison matrix</span><span class="zh">3. 统一对比矩阵</span></h2>
+<p class="note"><span class="en">Implementations as rows, dimensions as columns. A dash means "not applicable" or "no general detector".</span><span class="zh">实现为行、维度为列。「—」表示不适用或无通用检测器。</span></p>
+<table>
+<tr><th>Implementation</th><th>Predicate</th><th>Output compared?</th><th>Scope / window</th><th>Thresholds</th><th>Action on trigger</th><th>Reset on user msg</th><th>Hard breaker</th></tr>
+<tr><td>opencode v1 <code>doom_loop</code></td><td>same tool + raw JSON input</td><td>❌</td><td>one assistant message</td><td>3</td><td>permission ask</td><td>—</td><td>❌ ("always" bypasses)</td></tr>
+<tr><td>kimi-code <code>Repeat Breaker</code></td><td>tool + normalized-args sha256</td><td>❌</td><td>cross-step streak</td><td>3/5/8/12</td><td>tiered warnings → stop turn at 12</td><td>—</td><td>✅ at 12</td></tr>
+<tr><td>deepseek-harness <code>repeat-tool-reminder</code></td><td>tool + key-sorted params</td><td>❌</td><td>chained consecutive calls</td><td>3/5/8</td><td>reminder only, never blocks</td><td>✅ resets the chain</td><td>❌</td></tr>
+<tr><td>Claude Code</td><td>no general detector</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>only maxTurns</td></tr>
+<tr><td>Codex</td><td>no general detector (goal mode: by output per round)</td><td>❌</td><td>goal rounds</td><td>3 idle or failed rounds</td><td>goal marked blocked</td><td>—</td><td>✅ goal mode only</td></tr>
+<tr><td>pi</td><td>no general detector</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>❌</td></tr>
+<tr><td>gemini-cli <code>LoopDetectionService</code></td><td>sha256(tool + params), k-period cycles + LLM layer</td><td>❌ (LLM layer sees results)</td><td>last 25 calls, text 5000 chars</td><td>k=1..5 ×5 repeats, text 10, LLM from turn 30</td><td>first: inject feedback. Second: abort stream and ask</td><td>✅ hard reset</td><td>✅ second hit</td></tr>
+<tr><td>OpenClaw <code>tool-loop-*</code></td><td>tool + params hash + result hash + failure-equivalence hash</td><td>✅ result hash gates every streak</td><td>last 30 calls, per runId</td><td>warn 10 / block 20 / global 30 / unknown-tool 10</td><td>warn: append to result. Severe: block the batch. Second severe: end the run</td><td>per runId</td><td>✅ block 20 + global 30</td></tr>
+<tr><td>Cline <code>LoopDetectionTracker</code></td><td>tool + JSON.stringify(sortKeys(params))</td><td>❌</td><td>adjacent only, resets on any different call</td><td>warn 3 / block 5</td><td>warn: inject a user message. Block: stop the run until the user replies</td><td>❌ (only compaction/restore)</td><td>block stops the run</td></tr>
+<tr><td>Roo Code <code>ToolRepetitionDetector</code></td><td>stable-stringify({name, params, nativeArgs})</td><td>❌</td><td>adjacent only</td><td>3 (reuses mistake limit)</td><td>block the call, ask the user inline</td><td>❌</td><td>block stops the run</td></tr>
+<tr><td>crewAI</td><td>sanitize(tool) + params, shallow</td><td>❌</td><td>adjacent pair only</td><td>1 (any adjacent repeat)</td><td>skip the call, return "stop repeating" as the tool result</td><td>—</td><td>—</td></tr>
+<tr><td>AutoGPT (platform)</td><td>(tool, json.dumps(args, sort_keys=True))</td><td>❌ (only the failure outcome)</td><td>adjacent only, success resets</td><td>3 failures, 5 empty calls</td><td>block and return STOP as the tool result. Empty-call breaker aborts the stream</td><td>❌</td><td>✅ empty-call breaker</td></tr>
+<tr><td>takt</td><td>(tool, outcome, inputHash, resultHash) 4-tuple, domain-separated sha256</td><td>✅ resultHash is part of the tuple</td><td>adjacent only (single lastKey)</td><td>12 exact repeats, 2 unknown tools, 4 bad args, 3 edit conflicts, 10 errors</td><td>abort the SSE stream → corrective prompt (once per fingerprint) → fresh session retry → fail</td><td>per-attempt lifecycle</td><td>stream abort</td></tr>
+<tr><td>AgentSight (alibaba/anolisa)</td><td>out-of-process observability, no inline gate</td><td>n/a</td><td>process level</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+<tr><td><b>Our design (standalone v0.4.0 / PR #61328)</b></td><td>A: tool + canonical input, B: ≥3-line output novelty, C: tool + canonical input + failure-equivalence hash (including repeated identical argument-validation rejections), D: 0–2 line short-output cycles</td><td>✅ A gates on byte-identical output; B checks session-wide line novelty; D hashes raw 0–2 line outputs</td><td>A: per signature, no time window; C: per signature across 3 user-turn segments; B: session-wide 10k line store; D: recent 48-output window (input-agnostic)</td><td>A: warn 3 / ask after 6, B: 3/5/8(A≥3)/12, C: warn 4 / ask after 6, D: warn-only at 3 periods</td><td>synthetic <code>&lt;system-update&gt;</code> reminders + permission ask; circuit denial stops the run</td><td>✅ real user msg on delivery resets A/D, B streak &amp; circuit (keeps B seen-line hashes), and slides C across 3 model-output segments (cleared by same-signature success or file changes)</td><td>✅ circuit ask after B=12</td></tr>
+</table>
+<h2><span class="en">4. The stranded PRs, replayed on the incident</span><span class="zh">4. 搁浅 PR 在本事故序列上的回放</span></h2>
+<p><span class="en">We replayed the earlier opencode PR attempts on the same 200-call incident. This shows where each one fires, and why each fails:</span><span class="zh">我们把 opencode 此前的几个 PR 方案在同一份 200 次调用序列上做了回放，看各自在哪里触发、为何失败：</span></p>
+<table>
+<tr><th>Approach</th><th>Mechanism</th><th>Fires?</th><th>Why it fails</th></tr>
+<tr><td>Old doom loop (v1)</td><td>last 3 parts of one message, identical</td><td>never (one tool part per message)</td><td>scope: single message</td></tr>
+<tr><td>#32089</td><td>count same signature ≥3 across the whole session</td><td>call #7 (earliest)</td><td>no window: <code>npm test</code> hours apart also trips. Full history read per call</td></tr>
+<tr><td>#47797</td><td>ring buffer, period p=1..10, last 3 blocks equal</td><td>call #39 (catches the period-3 phase)</td><td>lives inside one drain: a user message resets it. Re-prompts every round</td></tr>
+<tr><td>#47845</td><td>block repeats inside one message</td><td>never</td><td>same scope problem, plus O(n²) recomputation</td></tr>
+<tr><td>#46272</td><td>10 identical calls in a user turn, hard stop</td><td>never (no run of 10 in a rotation)</td><td>no permission flow, no escape hatch. 9 wasted rounds before the threshold</td></tr>
+<tr><td>#37109</td><td>fingerprint of terminal output ×3</td><td>never (the three commands have different outputs)</td><td>large diff, high review cost; closed by a bot for template non-compliance, no technical review</td></tr>
+<tr><td>Our signal A (signature + output ×6)</td><td>per-signature independent streak</td><td>call #24 (warn #7)</td><td>—</td></tr>
+<tr><td>Our signal B (line novelty ×8 with A≥3)</td><td>≥3-line output novelty + seen-line memory</td><td>call #16 (warn #6, circuit #22)</td><td>—</td></tr>
+</table>
+<p><span class="en">Lessons we took. For A/B/D, the right scope is the current user turn across assistant messages, while Signal C slides across 3 user-turn segments so unmarked continuation prompts cannot launder repeated failures. Detector state stays in memory, with no database read per call. Use canonical serialization, not raw <code>JSON.stringify</code>. Ask through the permission flow and de-duplicate prompts. Several of these PRs died from process reasons (no review, template checks, staleness), not from being wrong.</span><span class="zh">我们得到的启示：对 A/B/D 而言，正确的范围是当前用户回合内、跨 assistant 消息，同时为 Signal C 保留跨 3 段用户轮次滑动窗口，防止未标记的自动续跑类用户消息洗掉连败；检测状态驻内存，绝不每次调用读数据库；用规范化序列化而非裸 <code>JSON.stringify</code>；走权限流且询问去重。这些 PR 多数死于流程原因（无人 review、模板检查、陈旧），而不是方案错误。</span></p>
+
+<h2><span class="en">5. Community demand and the detector's history</span><span class="zh">5. 社区需求与检测器的历史</span></h2>
+<ul>
+  <li><span class="en"><b>Quantified losses keep recurring across v1 and v2.</b> #45442 (open): 364 identical greps in a subagent, ~142M cache-read tokens. #61578: 923 repeated calls in a single v2.2.5 session stopped only by the 5-hour Go quota cap. #64733 (open): 2–3.5h subagent runs (~$35) and 122 consecutive failing calls on v2.4.1. #49042: 525 steps / 66 minutes with zero user input. #47253: 22M tokens on one task. #52092: a runaway loop drained a monthly Go allowance. External community reports span 2025-11 to 2026-12 across every model family, with 5 new external v2 tool-loop reports consolidated by official triage into this proposal's tracking issue #59339 (linked to PR #61328).</span><span class="zh"><b>量化损失在 v1 与 v2 持续复发。</b>#45442（仍 open）：subagent 364 次相同 grep，约 1.42 亿 cache-read tokens。#61578：v2.2.5 单会话连跑 923 次调用直至撞上 5 小时配额上限。#64733（仍 open）：子任务运行 2–3.5 小时耗费约 $35，且在 v2.4.1 复现连续 122 次相同失败调用。#49042：525 步 / 66 分钟零用户输入。#47253：单任务 22M tokens。#52092：失控循环耗尽整月 Go 额度。外部社区报告横跨 2025-11 至 2026-12，近期 5 条外部用户的 v2 新故障单已被官方统一归并至本方案追踪单 #59339（关联 PR #61328）。</span></li>
+  <li><span class="en"><b>The community already diagnosed the bugs line by line.</b> #51965: doom_loop never fires across steps. #47759: A,B,A,B rotations escape. #52372: failed retries are not counted. #25254 named the exact processor.ts defects in May, and the stale-bot closed it. #23531 asked for configurable thresholds, #32187 for looser matching.</span><span class="zh"><b>社区早已把缺陷逐行指出。</b>#51965：doom_loop 跨 step 永不触发。#47759：A,B,A,B 轮换漏检。#52372：失败重试不计入。#25254 五月就写明了 processor.ts 的行号级缺陷，被 stale-bot 关闭。#23531 要求阈值可配，#32187 要求宽松匹配。</span></li>
+  <li><span class="en"><b>The detector has not evolved since birth.</b> PR #3445 introduced doom_loop on 2025-10-30. Every later change was permission plumbing, not detection. The threshold is still 3, the scope is still one assistant message, and the comparison is still raw <code>JSON.stringify</code>.</span><span class="zh"><b>检测器自引入起就没演进过。</b>doom_loop 于 2025-10-30 由 PR #3445 引入。此后的改动全是权限层管线，检测算法本身一年未动：阈值仍是 3、范围仍是单条 assistant 消息、比对仍是裸 <code>JSON.stringify</code>。</span></li>
+</ul>
+
+<h2><span class="en">6. Introduction timeline: three harnesses compared</span><span class="zh">6. 引入时间线：三家对照</span></h2>
+<table>
+<tr><th></th><th>Introduced</th><th>Since then</th></tr>
+<tr><td>gemini-cli</td><td>2025-07-15; hash-based cycle detection landed 10 days later</td><td>three layers, continuously improved (LLM layer added 2025-07-18)</td></tr>
+<tr><td>opencode doom_loop</td><td>2025-10-30 (PR #3445)</td><td>no algorithm change for a year</td></tr>
+<tr><td>OpenClaw</td><td>2026-02-16</td><td>7 targeted hardenings in 8 months, 6 detectors (output hash, failure equivalence, argument churn)</td></tr>
+</table>
+<p><span class="en">opencode's detector was born three months after gemini-cli's hash-based cycle detection and then stood still. That is a fully verifiable statement, and it frames the gap better than claiming nobody solved the problem.</span><span class="zh">opencode 的检测器比 gemini-cli 的哈希式周期检测晚出生三个月，此后没有任何算法演进。这条完全可核实，也比「没人解决过」更能说明差距。</span></p>
+
+<h2><span class="en">7. Cross-cutting patterns</span><span class="zh">7. 横向规律</span></h2>
+<ol>
+  <li><span class="en"><b>"3" is the shared warning threshold</b> across opencode, kimi-code, deepseek-harness and Codex's goal mode.</span><span class="zh"><b>「连续 3 次」是各家警告档的共同起点</b>（opencode、kimi-code、deepseek-harness、Codex goal 模式）。</span></li>
+  <li><span class="en"><b>Two philosophies:</b> hard breakers (kimi-code stops the turn at 12, Codex marks the goal blocked) vs soft reminders (deepseek-harness never blocks, opencode asks). Unattended runs defeat soft reminders.</span><span class="zh"><b>两派哲学：</b>硬熔断派（kimi-code 到 12 停 turn、Codex goal 置 blocked）与软提醒派（deepseek-harness 绝不拦截、opencode 问用户）。无人值守场景下软提醒会被绕过。</span></li>
+  <li><span class="en"><b>Scope decides effectiveness.</b> The v1 detector failed because real loops run one or two calls per message across many messages. kimi-code's cross-step streak is the only design that held up against that shape.</span><span class="zh"><b>检测范围决定有效性。</b>v1 检测器败在「单条消息内」——真实死循环都是跨消息、每轮一两个调用。kimi-code 的跨 step streak 是唯一能经得起这种形态的设计。</span></li>
+  <li><span class="en"><b>Variant escape.</b> Decorative variants bypass byte-level input comparison (<code>echo "---"</code> separators, quoting). Key sorting fixes attribute order only, not command-string variants.</span><span class="zh"><b>变体逃逸。</b>逐字节比对会被 <code>echo "---"</code> 这类装饰变体绕过；参数 key 排序只解决属性序，不解决命令字符串级变体。</span></li>
+  <li><span class="en"><b>The need is general.</b> Claude Code and Codex keep adding guards for specific no-progress shapes. But nobody offers a general tool-call-level detector with output-identity gating and no window.</span><span class="zh"><b>需求是普遍的。</b>Claude Code 与 Codex 都在为特定的无进展形态补洞，但「工具调用级 + 输出一致性 + 无窗口」的通用检测，目前没人做。</span></li>
+</ol>
+
+<h2><span class="en">8. Design positioning: the one hard difference</span><span class="zh">8. 设计定位：最硬的那条差异</span></h2>
+<p><span class="en"><b>Window size must be at least threshold × rotation period, or the block tier is dead code.</b> OpenClaw's window of 30 calls and block tier of 20 can never catch a period-4 rotation (the measured max streak is 15). gemini-cli avoids this with exact period matching, at the cost of firing on any variant. Our signal A has no time window at all. Each signature stores only its last output hash and its streak. A period-4 signature climbs to 85 repeats. Memory is O(number of signatures), cost per call is O(1), and we never read history.</span><span class="zh"><b>窗口大小必须 ≥ 阈值 × 轮换周期，否则拦截档就是死代码。</b>OpenClaw 窗口 30、拦截档 20，在周期 4 轮换下够不着（实测单签名最大 streak 15）。gemini-cli 靠精确周期匹配绕开，代价是一个变体就打断。我们的信号 A 不设时间窗口：每个签名只存「上次输出哈希 + 当前 streak」，所以周期 4 的签名能一路累到 85 次。内存 O(签名数)、单次调用 O(1)、不读历史库。</span></p>
+<p><span class="en">The replay numbers behind that claim: on the incident, gemini-cli fires at call #45. OpenClaw never reaches its block tier. Our B first asks at #16 (circuit ask at #22) and A at #24. The four numbers carry the argument directly.</span><span class="zh">支撑这条的实测数字：同一份事故序列上，gemini-cli 在第 45 次调用触发，OpenClaw 永远到不了拦截档，我们的 B 在第 16 次首次询问（第 22 次触发熔断询问）、A 在第 24 次询问。四个数字本身就说明差距。</span></p>
+<p><span class="en">Two more positioning choices. Thresholds: 3 is the shared <i>warning</i> level. Block levels vary widely (Cline 5, Roo 3, OpenClaw 20). We warn early and keep the block tiers conservative. Escalation: gemini-cli injects feedback first and only asks the user on the second hit. Our tiers do the same. The model gets warnings before the user is ever prompted.</span><span class="zh">另外两条定位。阈值：3 是各家共同的<b>警告</b>起点，但拦截档差异很大（Cline 5、Roo 3、OpenClaw 20），所以我们早警告、拦截档保持保守。升级方式：gemini-cli 先注入反馈、第二次才问用户；我们的档位也一样——先给模型警告，再轮到用户。</span></p>
+
+<h2><span class="en">9. What we adopted, and what we deliberately rejected</span><span class="zh">9. 我们采纳了什么，刻意拒绝了什么</span></h2>
+<ul>
+  <li><span class="en"><b>Per-signature counting, not consecutive matching.</b> Cline, Roo Code, crewAI, AutoGPT and the opencode v1 detector all compare only adjacent calls, so a rotation never trips them. Our signal A keeps one streak per signature, so interleaving never resets it.</span><span class="zh"><b>按签名计数，而非连续全等。</b>Cline、Roo Code、crewAI、AutoGPT 以及 opencode v1 的检测器都只比相邻调用，轮换永远凑不出连续全等。我们的信号 A 给每个签名独立计数，穿插调用不清零。</span></li>
+  <li><span class="en"><b>Output identity as the gate.</b> OpenClaw and takt showed that output hashes belong in the predicate. Signal A counts a repeat only when the output is byte-identical. A read-edit-test cycle with real progress never builds a streak.</span><span class="zh"><b>输出全等作为累计门槛。</b>OpenClaw 与 takt 证明了输出哈希应进判定。信号 A 只在输出逐字节相同时才累计，因此 read-edit-test 这类有真实进展的循环不会累计 streak，天然避免误伤。</span></li>
+  <li><span class="en"><b>Tiered thresholds with a circuit breaker</b> (from kimi-code's 3/5/8/12): warn early, ask surgically, hard-stop only when nobody responds.</span><span class="zh"><b>分级阈值加熔断</b>（来自 kimi-code 的 3/5/8/12）：早警告、手术式询问、无人应答才硬停。</span></li>
+  <li><span class="en"><b>Failure equivalence as its own signal (3-segment sliding window).</b> OpenClaw's failure-identity hash inspired signal C: same tool + same normalized error (including repeated identical argument-validation rejections), not reset by other tools' successes. Signal C accumulates across the current and previous two user-turn model-output segments so unmarked continuation prompts cannot launder repeated failures, clearing immediately on same-signature success or workspace file changes.</span><span class="zh"><b>失败等价作为独立信号（跨 3 段滑动窗口）。</b>信号 C 借鉴 OpenClaw 的失败等价哈希：同工具 + 同归一化错误（含重复的相同参数校验失败），穿插其它工具成功不清零；信号 C 在当前与前两段模型输出间累计，防止未标记的自动续跑类用户消息洗掉连败，同签名成功或工作区文件变更立即清零。</span></li>
+  <li><span class="en"><b>Per-turn counter reset, retained seen-line memory &amp; Signal C window.</b> A real user message resets A/D, B's streak counter, and the circuit so a new user instruction starts clean, while deliberately keeping B's seen-line hash history (bounded at 10k hashes with oldest-half eviction, tightened to 1,000 on run end, and cleared on compaction) and sliding Signal C across 3 model-output segments (segment 0 precedes user 1; user 3 evicts it; cleared immediately on same-signature success or workspace file changes). If the model keeps polling old output after a user interrupt—as in our 138-call continuation—it hits already-seen lines immediately. Synthetic detector reminders never trigger this reset.</span><span class="zh"><b>按用户轮次重置计数，保留已见行记忆与 C 三段窗口。</b>真实用户消息清零 A/D、B 计数与熔断，让新一轮用户指令干净起步，但刻意保留 B 的已见行哈希历史（上限 10k 条、满额淘汰较早一半，执行结束收紧至 1000 条，压缩时清空），并使信号 C 在 3 段模型输出窗口内向前滑动一格（段 0 在首条用户消息前，第 3 条用户消息逐出段 0；同签名成功或工作区改文件立即清零）。模型若像本次事故那样在用户打断后继续轮询旧输出，仍会立刻命中已见行并重新累计；检测器自身发出的 synthetic 提醒不会触发重置。</span></li>
+  <li><span class="en"><b>Rejected: remind-only enforcement</b> (deepseek-harness). In our incident the model acknowledged the loop in its own reasoning and kept going, so reminders alone are not enough.</span><span class="zh"><b>拒绝：只提醒不拦截</b>（deepseek-harness）。我们的事故中模型在推理里承认了循环却仍继续，说明只提醒不够。</span></li>
+  <li><span class="en"><b>Rejected: LLM-judged loop detection</b> (gemini-cli's third layer). Cost, latency and nondeterminism. Our detector stays a zero-dependency pure module.</span><span class="zh"><b>拒绝：用 LLM 判定循环</b>（gemini-cli 第三层）。成本、延迟与不确定性都不可接受，我们的检测器保持零依赖纯模块。</span></li>
+  <li><span class="en"><b>Rejected: kill on the first hit.</b> Enforcement goes through the existing permission ask, so intentional polling always has an escape hatch.</span><span class="zh"><b>拒绝：首次命中即掐死。</b>所有拦截都走现有权限询问，有意轮询总有逃生口。</span></li>
+</ul>
+
+<h2><span class="en">10. Method</span><span class="zh">10. 调研方法</span></h2>
+<p><span class="en">We read every mechanism in the project's own repository at a recorded HEAD commit in October 2026. The commits: opencode v1.18.30, gemini-cli 56da16d, OpenClaw dd0ecdd4, Cline 95e54e4, Roo Code b867ec9, crewAI 42ae4bf, AutoGPT 0edeafc, takt 11c18844. The incident analysis comes from an anonymized real session export (models shown as Model A / Model B). We did not rely on second-hand descriptions. Where a project has no detector, we say so directly.</span><span class="zh">以上每条机制均在对应项目仓库中按所记录的 HEAD commit 实读（2026 年 10 月：opencode v1.18.30；gemini-cli 56da16d；OpenClaw dd0ecdd4；Cline 95e54e4；Roo Code b867ec9；crewAI 42ae4bf；AutoGPT 0edeafc；takt 11c18844）。事故分析来自一份脱敏的真实会话导出（模型以 Model A / Model B 表示）。所有机制均以源码为准，不以转述为据；没有检测器的项目，文中直接写明。</span></p>
+
+<footer class="footnav" aria-label="References">
+  <span>References:</span>
+  <a href="./">Incident &amp; Detection Report</a>
+  <a href="https://github.com/metal-huang/opencode-doom-loop-detector" target="_blank" rel="noopener">GitHub Repository</a>
+  <a href="https://www.npmjs.com/package/opencode-doom-loop-detector" target="_blank" rel="noopener">npm (opencode-doom-loop-detector)</a>
+  <a href="https://github.com/anomalyco/opencode/pull/61328" target="_blank" rel="noopener">Upstream PR #61328</a>
+  <a href="https://github.com/anomalyco/opencode/issues/59339" target="_blank" rel="noopener">Issue #59339</a>
+  <a href="https://github.com/anomalyco/opencode/issues/61578" target="_blank" rel="noopener">Issue #61578</a>
+</footer>
+</body>
+</html>
