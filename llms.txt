@@ -2,6 +2,14 @@
 
 > Engineering notes, incident reports, and open-source tools by metal-huang.
 
+## DeepSeek Harness (DSH) Plugins & Toolchain
+
+- [DSH Plugins & Toolchain Overview](https://metal-huang.github.io/dsh/): Overview of the three end-user DSH plugins and the 14-package authoring toolchain.
+- [dsh-plugin-toolchain 4-Layer Architecture](https://metal-huang.github.io/dsh/toolchain/): 14 packages across L0–L3 for zero-execution npm tarball auditing, software state isolation, scripted mock LLM testing, Playwright E2E, and paired A/B latency benchmarking.
+- [dsh-workspace-split](https://github.com/metal-huang/dsh-workspace-split) ([npm](https://www.npmjs.com/package/@metal-huang/dsh-workspace-split)): Resizable multi-session live split grid for DSH.
+- [dsh-session-recap](https://github.com/metal-huang/dsh-session-recap) ([npm](https://www.npmjs.com/package/dsh-session-recap)): Pure Node.js fork-aware session recap and sidebar fork tree.
+- [dsh-prompt-wit](https://github.com/metal-huang/dsh-prompt-wit) ([npm](https://www.npmjs.com/package/dsh-prompt-wit)): Context-aware in-place prompt completion for the DSH composer.
+
 ## Featured Research & Plugin
 
 - [OpenCode Tool-Call Loop Incident & Detection Report](https://metal-huang.github.io/opencode/doom-loop-report/): Call-by-call analysis of a 199-call AI agent tool-call loop in opencode, four detection signals (A/B/C/D), 49 external community loop reports, and replay evidence.

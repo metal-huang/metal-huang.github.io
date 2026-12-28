@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dsh-plugin-toolchain — 4-Layer, 14-Package Testing, Security Audit &amp; Benchmark Kit for DeepSeek Harness</title>
+  <meta name="description" content="Architecture and 14-package reference for dsh-plugin-toolchain: L0 unified DSH plugin entry, L1 zero-execution npm tarball security audit &amp; publish checks, L2 software state isolation &amp; mock LLM, and L3 Playwright E2E &amp; paired interleaved A/B benchmarking.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://metal-huang.github.io/dsh/toolchain/">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="LLM summary">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="metal-huang">
+  <meta property="og:title" content="dsh-plugin-toolchain — 14-Package Testing, Audit &amp; Benchmark Kit for DSH Plugins">
+  <meta property="og:description" content="4-layer engineering toolchain for DeepSeek Harness plugin authors: zero-execution tarball security audit, isolated DSH_HOME runtime, scripted mock LLM, Playwright E2E, and paired A/B latency benchmarks.">
+  <meta property="og:url" content="https://metal-huang.github.io/dsh/toolchain/">
+  <meta property="og:image" content="https://metal-huang.github.io/dsh/toolchain/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="dsh-plugin-toolchain 4-layer 14-package architecture for DeepSeek Harness plugins">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="dsh-plugin-toolchain — 14-Package Testing, Audit &amp; Benchmark Kit for DSH Plugins">
+  <meta name="twitter:description" content="Zero-execution tarball security audit, isolated DSH runtime, scripted mock LLM, browser E2E, and paired A/B benchmarks.">
+  <meta name="twitter:image" content="https://metal-huang.github.io/dsh/toolchain/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "dsh-plugin-toolchain: 4-Layer, 14-Package Testing, Security Audit & Benchmarking Architecture for DeepSeek Harness Plugins",
+    "description": "Technical overview and package selection matrix for dsh-plugin-toolchain, covering zero-execution npm security auditing, software state isolation, scripted OpenAI-compatible mock LLM testing, Playwright browser E2E, and interleaved A/B latency benchmarking.",
+    "inLanguage": "en",
+    "url": "https://metal-huang.github.io/dsh/toolchain/",
+    "mainEntityOfPage": "https://metal-huang.github.io/dsh/toolchain/",
+    "image": "https://metal-huang.github.io/dsh/toolchain/og-card.png",
+    "datePublished": "2026-12-28",
+    "dateModified": "2026-12-28",
+    "author": {
+      "@type": "Person",
+      "name": "metal-huang",
+      "url": "https://github.com/metal-huang"
+    },
+    "keywords": [
+      "dsh-plugin-toolchain",
+      "DeepSeek Harness",
+      "DSH plugin testing",
+      "dsh-plugin-e2e",
+      "dsh-isolated-env",
+      "dsh-plugin-publish-check",
+      "dsh-llm-mock",
+      "dsh-plugin-bench"
+    ],
+    "about": {
+      "@type": "SoftwareSourceCode",
+      "name": "dsh-plugin-toolchain",
+      "codeRepository": "https://github.com/metal-huang/dsh-plugin-toolchain",
+      "url": "https://www.npmjs.com/package/dsh-plugin-toolchain",
+      "programmingLanguage": "TypeScript"
+    },
+    "relatedLink": [
+      "https://metal-huang.github.io/dsh/",
+      "https://github.com/metal-huang/dsh-plugin-toolchain",
+      "https://www.npmjs.com/package/dsh-plugin-toolchain",
+      "https://github.com/metal-huang/dsh-workspace-split",
+      "https://github.com/metal-huang/dsh-session-recap",
+      "https://github.com/metal-huang/dsh-prompt-wit"
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --link: #1d4ed8;
+      --code-bg: #f1f5f9;
+      --note-bg: #eff6ff;
+      --note-border: #bfdbfe;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --link: #60a5fa;
+        --code-bg: #0f172a;
+        --note-bg: #172554;
+        --note-border: #1e40af;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 980px; margin: 44px auto 64px; padding: 0 24px; }
+    .crumb { font-size: 13px; margin: 0 0 14px; color: var(--muted); }
+    h1 { font-size: 29px; line-height: 1.22; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); margin: 0 0 22px; font-size: 15.5px; }
+    .callout { background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 10px; padding: 14px 18px; margin: 0 0 26px; font-size: 14px; }
+    h2 { font-size: 18px; margin: 32px 0 12px; }
+    h3 { font-size: 15px; margin: 20px 0 8px; }
+    p, li { color: var(--muted); }
+    p strong, li strong, td strong { color: var(--text); }
+    pre { margin: 10px 0 16px; padding: 12px 14px; border-radius: 8px; background: var(--code-bg); overflow-x: auto; font: 12.5px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; border: 1px solid var(--border); }
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+    pre code { background: none; padding: 0; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    table { border-collapse: collapse; width: 100%; font-size: 13.5px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 18px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+    tr:last-child td { border-bottom: none; }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="crumb"><a href="/dsh/">&larr; DSH Plugins &amp; Toolchain</a></p>
+    <h1>dsh-plugin-toolchain: 4-Layer, 14-Package Architecture</h1>
+    <p class="lead">An engineering, pre-install security auditing, state-isolated testing, and paired A/B benchmarking toolchain for <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness (DSH)</a> plugin authors and reviewers. Source: <a href="https://github.com/metal-huang/dsh-plugin-toolchain">github.com/metal-huang/dsh-plugin-toolchain</a> &middot; Package: <a href="https://www.npmjs.com/package/dsh-plugin-toolchain">npm/dsh-plugin-toolchain</a>.</p>
+
+    <div class="callout">
+      <strong>Scope clarification:</strong> <code>dsh-plugin-toolchain</code> is a <strong>plugin development, verification, and security-audit toolchain</strong> (pure-JS host entry + composable <code>devDependencies</code>). It is <em>not</em> a system compiler/SDK manager for local <code>gcc</code>, <code>cargo</code>, or <code>go</code> installations, and <em>not</em> an in-app token/profiler DevTools panel.
+    </div>
+
+    <h2>One Entry, Three Tiers</h2>
+    <pre><code># 1. Host tier inside DSH (pure JS, 5 read-only Agent tools + SkillProvider, zero browser deps)
+dsh plugin add dsh-plugin-toolchain
+
+# 2. Zero-execution pre-install npm tarball security audit
+npx dsh-plugin-toolchain audit &lt;npm-package-spec&gt; --deps-tree
+
+# 3. Bootstrap a plugin repository (minimal = pure Node; e2e = browser E2E + paired A/B bench)
+npx dsh-plugin-toolchain init --dir . --profile minimal
+npx dsh-plugin-toolchain init --dir . --profile e2e</code></pre>
+
+    <h2>Four-Layer Package Matrix (14 Packages)</h2>
+
+    <h3>L0 &mdash; Unified Host Entry</h3>
+    <table>
+      <thead><tr><th>Package</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-toolchain"><code>dsh-plugin-toolchain</code></a></td>
+          <td>Pure-JS DSH plugin entry: native <code>SkillProvider</code>, 5 strictly read-only Agent tools (<code>audit_package</code>, <code>diagnose</code>, <code>publish_check</code>, <code>compat</code>, <code>preflight</code>), workspace bootstrapper (<code>minimal</code> / <code>e2e</code>), and unified CLI. Zero Playwright or native build dependencies.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>L1 &mdash; Static Verification &amp; Offline Security Checks</h3>
+    <table>
+      <thead><tr><th>Package</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-publish-check"><code>dsh-plugin-publish-check</code></a></td>
+          <td>Publish-contract verifier and zero-execution npm tarball auditor: checks metadata, single English root <code>README.md</code>, real packed tarball entries, binary magic bytes (including disguised executables), wasm modules, bundled <code>node_modules</code>, and recursive transitive install hooks.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-compat"><code>dsh-plugin-compat</code></a></td>
+          <td>DSH runtime version detection, capability fingerprinting, and reusable manifest/profile compatibility checks.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-diagnose"><code>dsh-plugin-diagnose</code></a></td>
+          <td>Answers "installed but not taking effect": checks dependencies, symlinks, <code>dsh.bundle</code>, <code>cordis.patch.yml</code>, client entrypoints, and official <code>--dump-config</code> warnings.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-gate-kit"><code>dsh-plugin-gate-kit</code></a></td>
+          <td>Cross-OS native <code>node_modules</code> preflight check (catches mismatched Windows/Linux/macOS native bindings) plus <code>init</code> for <code>gate/preflight.mjs</code>.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-repro"><code>dsh-plugin-repro</code></a></td>
+          <td>Collects heuristically redacted bug-report bundles (versions, environment, manifest, profile diagnostics, optional E2E logs).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>L2 &mdash; Software State Isolation &amp; Mock Runtime (<code>minimal</code> tier)</h3>
+    <table>
+      <thead><tr><th>Package</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-isolated-env"><code>dsh-isolated-env</code></a></td>
+          <td>Programmatic software state isolation: temp <code>DSH_HOME</code>, shipped profile, plugin wiring, mock provider, seeded workspace, global slot semaphore, and prefix-guarded cleanup (never deletes real <code>~/.dsh</code>).</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-llm-mock"><code>dsh-llm-mock</code></a></td>
+          <td>Self-contained OpenAI-compatible scriptable mock LLM server (<code>success</code> / <code>stall</code> / <code>tool_call</code>) requiring no DSH source tree and no API key.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-testkit"><code>dsh-plugin-testkit</code></a></td>
+          <td>Browserless client-half unit-test sandbox (fake <code>window.__ModuleLoader__</code> + React stub) for fast slot registration assertions.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-session-assert"><code>dsh-session-assert</code></a></td>
+          <td>Multi-frame zstd session log decoder (using Node 22.15+ built-in <code>node:zlib</code>) and structured turn/assistant assertions.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-scaffold-kit"><code>dsh-plugin-scaffold-kit</code></a></td>
+          <td>Scaffolds a new DSH UI plugin repo with bundle manifest, <code>cordis.patch.yml</code>, host/client halves, build script, minimal E2E config, and preflight gate.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>L3 &mdash; Browser E2E &amp; Paired Benchmarking (<code>e2e</code> tier)</h3>
+    <table>
+      <thead><tr><th>Package</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-e2e"><code>dsh-plugin-e2e</code></a></td>
+          <td>Multi-lane E2E runner (<code>browser</code>, <code>http</code>, <code>stdio</code>, <code>desktop</code>) combining isolated <code>dsh web</code>, scripted mock LLM, Playwright, screenshots, traces, and assertions.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-ui-actions"><code>dsh-plugin-ui-actions</code></a></td>
+          <td>Playwright helper kit for DSH web UI: onboarding dismissal, draft typing, geometry bounds, golden pixels, and aria snapshots.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.npmjs.com/package/dsh-plugin-bench"><code>dsh-plugin-bench</code></a></td>
+          <td>Per-turn latency benchmark (min / mean / trimmed mean / p50 / p95 / max / IQR) with <code>--interleaved</code> paired A/B baseline diffing to counter thermal and background drift.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Isolation Boundary &amp; Production Usage</h2>
+    <ul>
+      <li><strong>Software state isolation vs. OS security sandbox:</strong> <code>dsh-isolated-env</code> isolates <code>DSH_HOME</code>, profiles, workspaces, and ports so tests never touch your real <code>~/.dsh</code>; it does not restrict OS privileges of loaded host code. Run untrusted packages dynamically only inside a disposable VM or Windows Sandbox, or inspect them first with zero-execution <code>dsh-plugin-toolchain audit</code>.</li>
+      <li><strong>Used in production by:</strong> <a href="https://github.com/metal-huang/dsh-workspace-split"><code>@metal-huang/dsh-workspace-split</code></a>, <a href="https://github.com/metal-huang/dsh-session-recap"><code>dsh-session-recap</code></a>, and <a href="https://github.com/metal-huang/dsh-prompt-wit"><code>dsh-prompt-wit</code></a>.</li>
+      <li><strong>Runtime requirement:</strong> Node &ge; 22.15.0 (for built-in zstd session decoding).</li>
+    </ul>
+  </main>
+</body>
+</html>

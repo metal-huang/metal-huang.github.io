@@ -1,0 +1,15 @@
+# DeepSeek Harness (DSH) Open-Source Plugins & Plugin Toolchain
+
+> Open-source plugins and a 4-layer, 14-package engineering, pre-install security auditing, state-isolated E2E testing, and paired A/B benchmarking toolchain for DeepSeek Harness (DSH) by metal-huang.
+
+## Pages
+
+- [DSH Plugins & Toolchain Overview](https://metal-huang.github.io/dsh/): Overview and comparison of the three end-user DSH plugins and the 14-package authoring toolchain.
+- [dsh-plugin-toolchain 4-Layer Architecture](https://metal-huang.github.io/dsh/toolchain/): Full L0–L3 14-package matrix, zero-execution npm security audit, software state isolation boundaries, and paired A/B benchmarking.
+
+## Projects
+
+- [dsh-plugin-toolchain](https://github.com/metal-huang/dsh-plugin-toolchain) ([npm](https://www.npmjs.com/package/dsh-plugin-toolchain)): 4-layer, 14-package testing, pre-install security auditing, state-isolated E2E, and interleaved A/B benchmarking toolchain for DSH plugin authors. Not a local compiler/SDK manager.
+- [@metal-huang/dsh-workspace-split](https://github.com/metal-huang/dsh-workspace-split) ([npm](https://www.npmjs.com/package/@metal-huang/dsh-workspace-split)): Resizable live multi-session split grid (up to 5x6 cells) with full composer input, in-tile approvals, project pinning, and per-tile zoom persistence.
+- [dsh-session-recap](https://github.com/metal-huang/dsh-session-recap) ([npm](https://www.npmjs.com/package/dsh-session-recap)): Pure Node.js (zero Python) fork-aware session recaps inside native SessionPanel, sidebar fork-tree nesting, and automatic branch naming.
+- [dsh-prompt-wit](https://github.com/metal-huang/dsh-prompt-wit) ([npm](https://www.npmjs.com/package/dsh-prompt-wit)): Context-aware prompt completion (Prompt Wit / 妙思) inside the DSH composer that disambiguates terse drafts in place with two-step intent distillation and one-click revert.
