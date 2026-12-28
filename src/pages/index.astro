@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { PROJECTS } from '../data/projects'
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+)
+const featuredProjects = PROJECTS.filter((p) => p.featured)
+
+function fmtDate(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+---
+<BaseLayout
+  title="metal-huang: Open-Source Software & Engineering Notes"
+  titleZh="metal-huang：开源软件与工程笔记"
+  description="Personal engineering blog and open-source project directory by metal-huang, covering developer tooling, systems analysis, reproducible benchmarks, DeepSeek Harness plugins, and OpenCode."
+  canonicalPath="/"
+  activeNav="home"
+>
+  <section class="doc-head">
+    <h1 data-zh="开源软件、工程笔记与可复现的系统研究">Open-source software, engineering notes, and systems studies</h1>
+    <p data-zh="记录日常编写的开源工具、系统排障复盘与可复现工程实验。所有交互式专题报告、插件生态页与源码仓库均可从这里直达。">Notes on open-source software, source-level debugging, and reproducible engineering experiments. Interactive incident reports, plugin directories, and repositories are linked directly below.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 data-zh="最新文章">Latest writing</h2>
+      <a class="section-note" href="/posts/" data-zh="全部文章">All writing</a>
+    </div>
+
+    <ol class="entry-list">
+      {posts.map((post) => (
+        <li class="entry-row post-row">
+          <div class="entry-meta">
+            <time class="post-date" datetime={fmtDate(post.data.date)}>{fmtDate(post.data.date)}</time>
+            <p class="entry-role" data-zh={post.data.categoryZh ?? post.data.category}>
+              {post.data.category}
+            </p>
+          </div>
+          <div class="entry-body">
+            <h3 class="post-title">
+              <a href={`/posts/${post.id}/`} data-zh={post.data.titleZh ?? post.data.title}>
+                {post.data.title}
+              </a>
+            </h3>
+            <p data-zh={post.data.summaryZh ?? post.data.summary}>{post.data.summary}</p>
+            {post.data.relatedUrl && (
+              <div class="entry-links">
+                <a href={`/posts/${post.id}/`} data-zh="阅读笔记">Read note</a>
+                <a
+                  href={post.data.relatedUrl}
+                  data-zh={post.data.relatedLabelZh ?? post.data.relatedLabel ?? '专题页面'}
+                >
+                  {post.data.relatedLabel ?? 'Interactive report'}
+                </a>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 data-zh="精选开源项目">Selected open-source projects</h2>
+      <a class="section-note" href="/projects/" data-zh="查看全部项目">All projects</a>
+    </div>
+
+    <ol class="entry-list">
+      {featuredProjects.map((project) => (
+        <li class="entry-row">
+          <div class="entry-meta">
+            <h3><a href={project.href}>{project.name}</a></h3>
+            <p class="entry-role" data-zh={project.roleZh}>{project.role}</p>
+            <div class="entry-links">
+              {project.links.map((link) => (
+                <a href={link.href} data-zh={link.labelZh ?? link.label}>{link.label}</a>
+              ))}
+            </div>
+          </div>
+          <div class="entry-body">
+            <p data-zh={project.summaryZh}>{project.summary}</p>
+            {project.installCmd && (
+              <div class="cmd-line">
+                <code>{project.installCmd}</code>
+                <button type="button" class="copy-btn" data-copy={project.installCmd}>Copy</button>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>

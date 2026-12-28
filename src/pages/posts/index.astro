@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+)
+
+function fmtDate(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+---
+<BaseLayout
+  title="Writing: Engineering Notes & Incident Analyses — metal-huang"
+  titleZh="文章：工程笔记与实证复盘 — metal-huang"
+  description="Technical writing, incident postmortems, architecture notes, and release essays by metal-huang."
+  canonicalPath="/posts/"
+  activeNav="posts"
+>
+  <section class="doc-head">
+    <h1 data-zh="文章归档">Writing</h1>
+    <p data-zh="按时间顺序归档的技术复盘、架构记录与开源项目发布说明。新文章直接以 Markdown 编写并自动生成静态页面与 RSS。">Chronological technical notes, incident postmortems, and open-source release writeups. Every entry is authored in Markdown and published as static HTML with RSS.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 data-zh="全部文章">All entries</h2>
+      <p class="section-note" data-zh={`共 ${posts.length} 篇`}>{posts.length} published</p>
+    </div>
+
+    <ol class="entry-list">
+      {posts.map((post) => (
+        <li class="entry-row post-row">
+          <div class="entry-meta">
+            <time class="post-date" datetime={fmtDate(post.data.date)}>{fmtDate(post.data.date)}</time>
+            <p class="entry-role" data-zh={post.data.categoryZh ?? post.data.category}>
+              {post.data.category}
+            </p>
+          </div>
+          <div class="entry-body">
+            <h3 class="post-title">
+              <a href={`/posts/${post.id}/`} data-zh={post.data.titleZh ?? post.data.title}>
+                {post.data.title}
+              </a>
+            </h3>
+            <p data-zh={post.data.summaryZh ?? post.data.summary}>{post.data.summary}</p>
+            <div class="entry-links">
+              <a href={`/posts/${post.id}/`} data-zh="阅读全文">Read article</a>
+              {post.data.relatedUrl && (
+                <a
+                  href={post.data.relatedUrl}
+                  data-zh={post.data.relatedLabelZh ?? post.data.relatedLabel ?? '关联专题'}
+                >
+                  {post.data.relatedLabel ?? 'Related page'}
+                </a>
+              )}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>

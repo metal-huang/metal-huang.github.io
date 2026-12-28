@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { PROJECTS } from '../../data/projects'
+---
+<BaseLayout
+  title="Open-Source Projects — metal-huang"
+  titleZh="开源项目清单 — metal-huang"
+  description="Open-source plugins, developer toolchains, and engineering tools maintained by metal-huang."
+  canonicalPath="/projects/"
+  activeNav="projects"
+>
+  <section class="doc-head">
+    <h1 data-zh="开源项目">Open-source projects</h1>
+    <p data-zh="持续维护的开源软件、工具链与交互式技术专题，按领域分类，后续新方向的开源项目也将统一归档在此。">Maintained open-source software, verification toolchains, and interactive engineering reports, grouped by area so future projects across any domain fit cleanly under one index.</p>
+  </section>
+
+  <section class="section">
+    <div class="tab-bar" role="tablist" aria-label="Project filter">
+      <button type="button" role="tab" data-cat="all" aria-selected="true" data-zh={`全部（${PROJECTS.length}）`}>All ({PROJECTS.length})</button>
+      <button type="button" role="tab" data-cat="dsh" aria-selected="false">DeepSeek Harness (4)</button>
+      <button type="button" role="tab" data-cat="opencode" aria-selected="false">OpenCode (1)</button>
+    </div>
+
+    <ol class="entry-list">
+      {PROJECTS.map((project) => (
+        <li class="entry-row" data-project-cat={project.category}>
+          <div class="entry-meta">
+            <h3><a href={project.href}>{project.name}</a></h3>
+            <p class="entry-role" data-zh={project.roleZh}>{project.role}</p>
+            <div class="entry-links">
+              {project.links.map((link) => (
+                <a href={link.href} data-zh={link.labelZh ?? link.label}>{link.label}</a>
+              ))}
+            </div>
+          </div>
+          <div class="entry-body">
+            <p data-zh={project.summaryZh}>{project.summary}</p>
+            {project.installCmd && (
+              <div class="cmd-line">
+                <code>{project.installCmd}</code>
+                <button type="button" class="copy-btn" data-copy={project.installCmd}>Copy</button>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var tabs = document.querySelectorAll('[data-cat]');
+      var rows = document.querySelectorAll('[data-project-cat]');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener('click', function () {
+          var cat = this.getAttribute('data-cat');
+          for (var j = 0; j < tabs.length; j++) {
+            tabs[j].setAttribute('aria-selected', tabs[j] === this ? 'true' : 'false');
+          }
+          for (var k = 0; k < rows.length; k++) {
+            rows[k].classList.toggle('is-hidden', cat !== 'all' && rows[k].getAttribute('data-project-cat') !== cat);
+          }
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

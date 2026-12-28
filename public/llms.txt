@@ -1,0 +1,24 @@
+# metal-huang
+
+> Personal engineering blog, open-source project directory, and reproducible systems studies by metal-huang.
+
+## Site Structure
+
+- Home: https://metal-huang.github.io/
+- Writing Archive: https://metal-huang.github.io/posts/
+- Open-Source Projects: https://metal-huang.github.io/projects/
+- About: https://metal-huang.github.io/about/
+- RSS Feed: https://metal-huang.github.io/rss.xml
+- Sitemap: https://metal-huang.github.io/sitemap.xml
+
+## Interactive Reports & Ecosystem Pages
+
+- DeepSeek Harness (DSH) Open-Source Plugins & Toolchain: https://metal-huang.github.io/dsh/ (LLM summary: https://metal-huang.github.io/dsh/llms.txt)
+- dsh-plugin-toolchain 4-Layer, 14-Package Architecture: https://metal-huang.github.io/dsh/toolchain/ (LLM summary: https://metal-huang.github.io/dsh/toolchain/llms.txt)
+- OpenCode Tool-Call Loop Incident & Detection Report (199-call replay, Signals A-D): https://metal-huang.github.io/opencode/doom-loop-report/ (LLM summary: https://metal-huang.github.io/opencode/doom-loop-report/llms.txt)
+- 14-Harness Prior-Art Source Comparison: https://metal-huang.github.io/opencode/doom-loop-report/prior-art.html
+
+## Writing
+
+- Analyzing a 199-Call Agent Tool-Call Loop in OpenCode: https://metal-huang.github.io/posts/opencode-doom-loop-detection/
+- Shipping Isolated E2E, Pre-Install Audits, and Three Plugins for DeepSeek Harness: https://metal-huang.github.io/posts/dsh-plugin-ecosystem/

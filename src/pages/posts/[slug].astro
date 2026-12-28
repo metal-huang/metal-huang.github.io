@@ -1,0 +1,72 @@
+---
+import { getCollection, render } from 'astro:content'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft)
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }))
+}
+
+const { post } = Astro.props
+const { Content } = await render(post)
+const pubDate = post.data.date.toISOString().slice(0, 10)
+const modDate = (post.data.updated ?? post.data.date).toISOString().slice(0, 10)
+const canonicalPath = `/posts/${post.id}/`
+const canonicalUrl = `https://metal-huang.github.io${canonicalPath}`
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: post.data.title,
+  description: post.data.summary,
+  datePublished: pubDate,
+  dateModified: modDate,
+  url: canonicalUrl,
+  mainEntityOfPage: canonicalUrl,
+  author: {
+    '@type': 'Person',
+    name: 'metal-huang',
+    url: 'https://github.com/metal-huang',
+  },
+}
+---
+<BaseLayout
+  title={`${post.data.title} — metal-huang`}
+  titleZh={`${post.data.titleZh ?? post.data.title} — metal-huang`}
+  description={post.data.summary}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  ogImage={post.data.ogImage}
+  activeNav="posts"
+  jsonLd={jsonLd}
+>
+  <article>
+    <header class="doc-head">
+      <h1 data-zh={post.data.titleZh ?? post.data.title}>{post.data.title}</h1>
+      <div class="article-meta">
+        <time datetime={pubDate}>{pubDate}</time>
+        <span aria-hidden="true">/</span>
+        <span data-zh={post.data.categoryZh ?? post.data.category}>{post.data.category}</span>
+      </div>
+      <p data-zh={post.data.summaryZh ?? post.data.summary}>{post.data.summary}</p>
+      <div class="head-links">
+        <a href="/posts/" data-zh="返回文章列表">All writing</a>
+        {post.data.relatedUrl && (
+          <a
+            href={post.data.relatedUrl}
+            data-zh={post.data.relatedLabelZh ?? post.data.relatedLabel ?? '关联专题'}
+          >
+            {post.data.relatedLabel ?? 'Related page'}
+          </a>
+        )}
+      </div>
+    </header>
+
+    <div class="article-prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+<BaseLayout
+  title="About — metal-huang"
+  titleZh="关于 — metal-huang"
+  description="About metal-huang: open-source software, developer tooling, reproducible verification, and technical writing."
+  canonicalPath="/about/"
+  activeNav="about"
+>
+  <section class="doc-head">
+    <h1 data-zh="关于 metal-huang">About metal-huang</h1>
+    <p data-zh="独立开发者，长期关注开发者工具链、自动化测试隔离、实时图形与音频交互，以及有完整复现证据的工程分析。">Independent software engineer building developer tooling, isolated test harnesses, interactive audio and graphics software, and evidence-backed engineering writeups.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 data-zh="写作与开源原则">Principles</h2>
+    </div>
+    <ul class="prose-list">
+      <li data-zh="<strong>可复现优先：</strong>技术判断尽量附带真实日志、基准脚本或最小复现步骤，不靠拍脑袋下结论。"><strong>Reproducibility first:</strong> engineering claims are backed by replayable traces, benchmark configs, or minimal reproduction scripts.</li>
+      <li data-zh="<strong>默认隔离与门禁护栏：</strong>测试环境与真实用户目录严格隔离，发包前用确定性门禁校验真实产物而不是只看源码。"><strong>Isolation and deterministic gates:</strong> automated tests never touch real user state, and releases validate the packed artifact rather than source assumptions.</li>
+      <li data-zh="<strong>克制表达：</strong>文档和页面以信息密度与可读性为先，减少无意义的装饰外壳。"><strong>Restrained presentation:</strong> documentation and web pages prioritize clarity and signal over decorative chrome.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 data-zh="外部链接">Links</h2>
+    </div>
+    <dl class="faq-list">
+      <div class="faq-item">
+        <dt>GitHub</dt>
+        <dd><a href="https://github.com/metal-huang">github.com/metal-huang</a></dd>
+      </div>
+      <div class="faq-item">
+        <dt>npm</dt>
+        <dd><a href="https://www.npmjs.com/~metal-huang">npmjs.com/~metal-huang</a></dd>
+      </div>
+      <div class="faq-item">
+        <dt>RSS</dt>
+        <dd><a href="/rss.xml">metal-huang.github.io/rss.xml</a></dd>
+      </div>
+    </dl>
+  </section>
+</BaseLayout>

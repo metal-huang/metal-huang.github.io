@@ -1,0 +1,198 @@
+---
+interface Props {
+  title: string
+  titleZh?: string
+  description: string
+  canonicalPath: string
+  ogImage?: string
+  ogType?: 'website' | 'article'
+  activeNav?: 'home' | 'posts' | 'projects' | 'dsh' | 'about'
+  jsonLd?: Record<string, unknown>
+}
+
+const {
+  title,
+  titleZh,
+  description,
+  canonicalPath,
+  ogImage = 'https://metal-huang.github.io/opencode/doom-loop-report/og-card.png',
+  ogType = 'website',
+  activeNav = 'home',
+  jsonLd,
+} = Astro.props
+
+const canonicalUrl = new URL(canonicalPath, 'https://metal-huang.github.io').toString()
+const defaultJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'metal-huang',
+  url: 'https://metal-huang.github.io/',
+  author: {
+    '@type': 'Person',
+    name: 'metal-huang',
+    url: 'https://github.com/metal-huang',
+  },
+}
+---
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href={canonicalUrl}>
+  <link rel="alternate" type="application/rss+xml" title="metal-huang RSS Feed" href="/rss.xml">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/assets/site.css">
+  <meta property="og:type" content={ogType}>
+  <meta property="og:site_name" content="metal-huang">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonicalUrl}>
+  <meta property="og:image" content={ogImage}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={ogImage}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? defaultJsonLd)} />
+</head>
+<body data-title-en={title} data-title-zh={titleZh ?? title}>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="wordmark" href="/">metal-huang</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/posts/" aria-current={activeNav === 'posts' ? 'page' : undefined} data-zh="文章">Writing</a>
+          <a href="/projects/" aria-current={activeNav === 'projects' ? 'page' : undefined} data-zh="开源项目">Projects</a>
+          <a href="/dsh/" aria-current={activeNav === 'dsh' ? 'page' : undefined} data-zh="DSH 生态">DSH</a>
+          <a href="/about/" aria-current={activeNav === 'about' ? 'page' : undefined} data-zh="关于">About</a>
+        </nav>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <span data-zh="metal-huang · 个人技术博客与开源项目">metal-huang · Engineering notes and open-source software</span>
+    <div class="footer-links">
+      <a href="/rss.xml">RSS</a>
+      <a href="https://github.com/metal-huang">GitHub</a>
+    </div>
+  </footer>
+
+  <script is:inline>
+    (function () {
+      var nodes = document.querySelectorAll('[data-zh]');
+      var enMap = [];
+      for (var i = 0; i < nodes.length; i++) {
+        enMap.push(nodes[i].innerHTML);
+      }
+      var curLang = 'en';
+
+      function syncPostLangBlocks() {
+        var enBlocks = document.querySelectorAll('[data-post-lang="en"]');
+        var zhBlocks = document.querySelectorAll('[data-post-lang="zh"]');
+        if (enBlocks.length === 0 || zhBlocks.length === 0) return;
+        for (var a = 0; a < enBlocks.length; a++) {
+          enBlocks[a].hidden = curLang === 'zh';
+        }
+        for (var b = 0; b < zhBlocks.length; b++) {
+          zhBlocks[b].hidden = curLang !== 'zh';
+        }
+      }
+
+      function syncCopyLabels() {
+        var cbtns = document.querySelectorAll('[data-copy]');
+        for (var i = 0; i < cbtns.length; i++) {
+          if (cbtns[i].getAttribute('data-copied') !== 'true') {
+            cbtns[i].textContent = curLang === 'zh' ? '复制' : 'Copy';
+          }
+        }
+      }
+
+      function applyLang(lang, persist) {
+        curLang = lang === 'zh' ? 'zh' : 'en';
+        document.documentElement.lang = curLang === 'zh' ? 'zh-CN' : 'en';
+        document.documentElement.setAttribute('data-lang', curLang);
+        document.title =
+          curLang === 'zh'
+            ? document.body.getAttribute('data-title-zh') || document.title
+            : document.body.getAttribute('data-title-en') || document.title;
+
+        for (var j = 0; j < nodes.length; j++) {
+          nodes[j].innerHTML =
+            curLang === 'zh' ? nodes[j].getAttribute('data-zh') : enMap[j];
+        }
+
+        var btns = document.querySelectorAll('[data-set-lang]');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].setAttribute(
+            'aria-pressed',
+            btns[k].getAttribute('data-set-lang') === curLang ? 'true' : 'false',
+          );
+        }
+        syncPostLangBlocks();
+        syncCopyLabels();
+        if (persist) {
+          try {
+            localStorage.setItem('mh_site_lang', curLang);
+          } catch (e) {}
+        }
+      }
+
+      var params = new URLSearchParams(location.search);
+      var qLang = params.get('lang');
+      var saved = null;
+      try {
+        saved = localStorage.getItem('mh_site_lang');
+      } catch (e) {}
+      var initLang =
+        qLang === 'zh' || qLang === 'en'
+          ? qLang
+          : saved === 'zh' || saved === 'en'
+            ? saved
+            : (navigator.language || '').toLowerCase().indexOf('zh') === 0
+              ? 'zh'
+              : 'en';
+      if (initLang === 'zh') applyLang('zh', false);
+      else syncPostLangBlocks();
+
+      var langBtns = document.querySelectorAll('[data-set-lang]');
+      for (var b = 0; b < langBtns.length; b++) {
+        langBtns[b].addEventListener('click', function () {
+          applyLang(this.getAttribute('data-set-lang'), true);
+        });
+      }
+
+      var copyBtns = document.querySelectorAll('[data-copy]');
+      for (var c = 0; c < copyBtns.length; c++) {
+        copyBtns[c].addEventListener('click', function () {
+          var btn = this;
+          var text = btn.getAttribute('data-copy');
+          if (!text || !navigator.clipboard) return;
+          navigator.clipboard.writeText(text).then(function () {
+            btn.setAttribute('data-copied', 'true');
+            btn.textContent = curLang === 'zh' ? '已复制' : 'Copied';
+            setTimeout(function () {
+              btn.removeAttribute('data-copied');
+              btn.textContent = curLang === 'zh' ? '复制' : 'Copy';
+            }, 1600);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
