@@ -15,6 +15,7 @@
 
 - DeepSeek Harness (DSH) Open-Source Plugins & Toolchain: https://metal-huang.github.io/dsh/ (LLM summary: https://metal-huang.github.io/dsh/llms.txt)
 - dsh-plugin-toolchain 4-Layer, 14-Package Architecture: https://metal-huang.github.io/dsh/toolchain/ (LLM summary: https://metal-huang.github.io/dsh/toolchain/llms.txt)
+- DSH Top-30 Plugin Security, Size & Latency Benchmark Report (offline tarball audit + 20-round boot / 30-turn paired study): https://metal-huang.github.io/dsh-plugin-toolchain/report/
 - OpenCode Tool-Call Loop Incident & Detection Report (199-call replay, Signals A-D): https://metal-huang.github.io/opencode/doom-loop-report/ (LLM summary: https://metal-huang.github.io/opencode/doom-loop-report/llms.txt)
 - 14-Harness Prior-Art Source Comparison: https://metal-huang.github.io/opencode/doom-loop-report/prior-art.html
 

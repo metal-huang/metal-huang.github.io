@@ -9,6 +9,7 @@ categoryZh: "CLI 与开发工具"
 relatedUrl: "https://github.com/metal-huang/smart-read"
 relatedLabel: "GitHub repository"
 relatedLabelZh: "GitHub 源码仓库"
+ogImage: "https://metal-huang.github.io/posts/smart-read/og-card.png"
 ---
 
 <div data-post-lang="en">

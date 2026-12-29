@@ -20,6 +20,7 @@ export async function GET() {
     { loc: `${SITE}/about/`, lastmod: today, priority: '0.6' },
     { loc: `${SITE}/dsh/`, lastmod: '2026-12-28', priority: '0.9' },
     { loc: `${SITE}/dsh/toolchain/`, lastmod: '2026-12-28', priority: '0.9' },
+    { loc: `${SITE}/dsh-plugin-toolchain/report/`, lastmod: '2026-12-29', priority: '0.8' },
     { loc: `${SITE}/opencode/doom-loop-report/`, lastmod: '2026-12-28', priority: '0.9' },
     {
       loc: `${SITE}/opencode/doom-loop-report/prior-art.html`,
