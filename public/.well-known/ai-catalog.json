@@ -1,0 +1,15 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "metal-huang Open-Source Engineering",
+    "identifier": "did:web:metal-huang.github.io",
+    "documentationUrl": "https://metal-huang.github.io/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:metal-huang.github.io:smart-read:mcp",
+      "type": "application/mcp-server-card+json",
+      "url": "https://metal-huang.github.io/.well-known/mcp/smart-read.json"
+    }
+  ]
+}
