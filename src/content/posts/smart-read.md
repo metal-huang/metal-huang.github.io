@@ -1,8 +1,8 @@
 ---
 title: "SmartRead: Progressive Markdown Reading Without Vector Databases"
 titleZh: "SmartRead：零向量库的结构化渐进式 Markdown 文档阅读器"
-summary: "Why dumping 30 KB specs into an agent context window wastes budget, how SmartRead slices Markdown live along its heading tree with hard UTF-8 byte ceilings, and how one zero-dependency binary serves both CLI and MCP."
-summaryZh: "为什么把几十 KB 的规格文档整篇塞进上下文窗口得不偿失，SmartRead 如何按标题树现切（反向 RAG）并执行硬字节预算，以及单二进制同时承接 CLI、MCP 与 Agent Skill 的设计取舍。"
+summary: "Why dumping 30 KB specs into an agent context window wastes budget, how SmartRead slices Markdown live along its heading tree with hard UTF-8 byte ceilings, and how one zero-dependency npm package serves both CLI and MCP."
+summaryZh: "为什么把几十 KB 的规格文档整篇塞进上下文窗口得不偿失，SmartRead 如何按标题树现切（反向 RAG）并执行硬字节预算，以及同一个 smart-read 命令入口同时承接 CLI、MCP 与 Agent Skill 的设计取舍。"
 date: 2026-12-28
 category: "CLI & Developer Tools"
 categoryZh: "CLI 与开发工具"
@@ -18,7 +18,7 @@ When an AI coding agent opens a 1,000-line PRD, RFC, or reference manual, two ba
 
 [`smart-read`](https://github.com/metal-huang/smart-read) takes the middle path, what we call **reverse RAG**: slice the live Markdown file along its actual heading tree at read time, with zero vector database, zero network calls, zero on-disk index cache, and zero runtime dependencies in the bundled npm package.
 
-## Three progressive actions, one binary
+## Three progressive actions, one command entry
 
 Both the terminal CLI (`smart-read`) and the MCP stdio server (`npx -y smart-read serve`) execute the exact same parser and renderer:
 
@@ -59,7 +59,7 @@ Full tool contract, budget tables, and source code live at [github.com/metal-hua
 
 ## 三个渐进动作，一套内核
 
-终端 CLI（`smart-read`）与 MCP stdio 服务（`npx -y smart-read serve`）执行同一套解析与渲染引擎，输出字节完全一致：
+终端 CLI（`smart-read`）与 MCP stdio 服务（`npx -y smart-read serve`）共用同一套解析与正文渲染内核（CLI 输出纯文本正文，MCP 返回结构化结果）：
 
 1. **先看目录（`smart_read_outline` / `smart-read file.md`）**：返回带 `{起-止行号 子节数 字节数}` 与正文补充线索词 `[tags]` 的标题树（自动过滤高代码占比噪声词），附带标量 frontmatter 与是否值得整读的 `reading_guide`。
 2. **按需下钻（`smart_read_section` / `smart-read file.md "章节标题"` 或 `--line N`）**：只取目标章节正文、面包屑路径与直接子节；遇到超长平铺章节时按自然段切分并附带 `paragraph_map` 线索菜单供 `start_from_line` 跳转；MCP 模式下通过 `doc_version` 乐观锁防止文件改动后的过期行号错读。

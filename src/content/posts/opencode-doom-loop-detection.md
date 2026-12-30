@@ -28,10 +28,10 @@ Built-in loop guards typically compare only the last `N` consecutive `(tool, exa
 
 To stop loops reliably without false positives on legitimate long debugging sessions, [`opencode-doom-loop-detector`](https://github.com/metal-huang/opencode-doom-loop-detector) (and upstream [PR #61328](https://github.com/anomalyco/opencode/pull/61328)) separates detection into four explicit signals:
 
-- **Signal A (Exact repeat)**: consecutive identical tool calls with normalized arguments.
-- **Signal B (Periodic cycle)**: short repeating patterns such as `A -> B -> A -> B` across a sliding window.
-- **Signal C (Zero-edit read/search plateau)**: sustained read/search activity spanning multiple turns with zero file modifications (`filesChanged()` resets the counter cleanly).
-- **Signal D (Error/empty-result stall)**: repeated failing or empty tool responses on the same target.
+- **Signal A (Byte-identical output repeat)**: per-signature (`tool` + canonical JSON input; `shell` ignores only top-level narrative `description`, never rewriting `command`) streak that increments only when output is byte-identical, regardless of interleaved calls. Soft steer at 3; `doom_loop` permission ask after 6 (before the 7th emission).
+- **Signal B (Multi-line zero-gain novelty)**: global line-level novelty on multi-line outputs (≥ 3 non-blank/non-separator lines after normalizing numbers, durations, timestamps, and hex IDs) against a bounded 10k 16-char line-hash store (tightened to 1,000 on run end, oldest-half FIFO eviction). Soft steer at 3 and 5, surgical ask after 8 (before the 9th emission, corroborated by `A ≥ 3`), and circuit breaker ask after 12 (before the 13th emission).
+- **Signal C (Equivalent-failure streak)**: per-signature normalized failure-equivalence streak (including repeated identical argument-validation rejections) accumulated across the current and previous two user-turn model-output segments (3-segment sliding window). Soft steer at 4; `doom_loop` permission ask after 6 (before the 7th emission). Cleared immediately on same-signature success or workspace file changes (`filesChanged()` also resets Signal B's streak and Signal D's cycle window).
+- **Signal D (Short-output periodic cycle)**: detects periodic cycles (period 2–16, ≥ 3 complete periods, ≥ 2 distinct output hashes) across 0–2 line short outputs, even when inputs change. Soft synthetic warning only; never hard-blocks or trips the circuit.
 
 ## Full interactive replay and 14-harness review
 
@@ -59,10 +59,10 @@ All raw replay timelines, community corpus findings (49 external loop reports), 
 
 为了在不误杀正常长程排障的前提下尽早截停卡死，[`opencode-doom-loop-detector`](https://github.com/metal-huang/opencode-doom-loop-detector)（以及上游 [PR #61328](https://github.com/anomalyco/opencode/pull/61328)）将检测拆成四路独立信号：
 
-- **信号 A（精确重复）**：参数归一化后连续重复同一工具调用。
-- **信号 B（周期振荡）**：在滑动窗口内捕获 `A -> B -> A -> B` 这类短周期循环。
-- **信号 C（无改动平台期）**：跨轮次持续只读探测而工作区零修改（一旦检测到文件改动即清零）。
-- **信号 D（失败/空结果空转）**：围绕同一目标反复触发报错或空返回。
+- **信号 A（同输出重复）**：按签名（工具 + 规范化入参；`shell` 仅忽略顶层叙述性 `description`，不改写 `command`）独立累计，且仅当成功输出逐字节相同时递增，穿插其他工具不重置。第 3 次触发软提醒，累计满 6 次后（第 7 次发射前）触发 `doom_loop` 权限询问。
+- **信号 B（多行输出无新增信息）**：面向多行输出（剔除空白与分隔行后 ≥ 3 行，比对前归一化数字、时长、时间戳与十六进制 ID）检查全局行级新颖度，对照有界 1 万条 16 字符行哈希库（执行结束收紧至 1,000 条，满额半量 FIFO 淘汰）。第 3、5 次软提醒，满 8 次且 `A ≥ 3` 后（第 9 次发射前）精准询问，满 12 次后（第 13 次发射前）触发熔断询问。
+- **信号 C（等价报错累计）**：按签名累计归一化等价报错（含重复的相同参数校验失败），跨越当前及前两个用户轮次的模型输出段（3 段滑动窗口）。第 4 次软提醒，满 6 次后（第 7 次发射前）触发权限询问；同签名成功或工作区文件改动（`filesChanged()`，同时清零信号 B 连续计数与信号 D 周期窗）立即清零。
+- **信号 D（短输出周期循环）**：面向 0–2 行短输出捕获多步周期交替（周期 2–16、至少 3 个完整周期且含 ≥ 2 种不同输出哈希），即便入参持续变化也能识别；仅发软提醒，永不硬拦截或触发熔断。
 
 ## 完整交互式报告与 14 家源码横向对比
 

@@ -11,11 +11,12 @@
 
 ## Quick Facts
 
-- **Install inside DSH (`host` tier)**: `dsh plugin add dsh-plugin-toolchain` (pure JS, native `SkillProvider` + 5 read-only Agent tools, zero Playwright/browser deps).
+- **Install inside DSH (`host` tier)**: `dsh plugin --profile web add dsh-plugin-toolchain` (for `dsh web`; install Desktop plugins via the Desktop app's plugin manager; pure JS, native `SkillProvider` + 5 read-only Agent tools, zero Playwright/browser deps).
 - **Zero-execution pre-install audit**: `npx dsh-plugin-toolchain audit <pkg> --deps-tree` (checks binary magic bytes, script executables, wasm, bundled `node_modules`, and transitive install hooks without executing scripts).
 - **Repository bootstrap**: `npx dsh-plugin-toolchain init --dir . --profile minimal` (pure Node) or `--profile e2e` (browser E2E + paired A/B bench).
 - **L0**: `dsh-plugin-toolchain`.
 - **L1**: `dsh-plugin-publish-check`, `dsh-plugin-compat`, `dsh-plugin-diagnose`, `dsh-plugin-gate-kit`, `dsh-plugin-repro`.
-- **L2 (`minimal`)**: `dsh-isolated-env`, `dsh-llm-mock`, `dsh-plugin-testkit`, `dsh-session-assert`, `dsh-plugin-scaffold-kit`.
-- **L3 (`e2e`)**: `dsh-plugin-e2e`, `dsh-plugin-ui-actions`, `dsh-plugin-bench`.
+- **L2 (isolation, mock & scaffold)**: `dsh-isolated-env`, `dsh-llm-mock`, `dsh-plugin-testkit`, `dsh-session-assert`, `dsh-plugin-scaffold-kit` (the first 4 are installed by `--profile minimal`; `dsh-plugin-scaffold-kit` is installed on demand).
+- **L3 (browser E2E & bench)**: `dsh-plugin-e2e`, `dsh-plugin-ui-actions`, `dsh-plugin-bench`.
+- **Install profiles**: `minimal` installs 6 packages (`dsh-plugin-publish-check` & `dsh-plugin-gate-kit` from L1, plus `dsh-isolated-env`, `dsh-llm-mock`, `dsh-plugin-testkit`, `dsh-session-assert` from L2 — excluding `dsh-plugin-scaffold-kit`); `e2e` extends `minimal` with all 3 L3 packages plus `playwright-core`.
 - **Requirements**: Node >= 22.15.0 (built-in `node:zlib` zstd decoding).

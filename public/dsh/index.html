@@ -54,7 +54,7 @@
       {
         "@type": "SoftwareSourceCode",
         "name": "@metal-huang/dsh-workspace-split",
-        "description": "DSH plugin providing a resizable multi-pane split grid of live sessions (up to 5x6) with full composer input, approvals, and project pinning in every cell.",
+        "description": "DSH plugin providing a resizable multi-pane split grid of live sessions (picker up to 5x6; default cap 10 cells, adjustable to 30 in Settings) with full composer input, approvals, and project pinning in every cell.",
         "codeRepository": "https://github.com/metal-huang/dsh-workspace-split",
         "url": "https://www.npmjs.com/package/@metal-huang/dsh-workspace-split",
         "programmingLanguage": "TypeScript"
@@ -111,7 +111,7 @@
     <section class="section">
       <div class="section-header">
         <h2 data-i18n="sec_plugins">End-user plugins</h2>
-        <p class="section-note" data-i18n="sec_plugins_note">Desktop and web profiles share the same npm builds</p>
+        <p class="section-note" data-i18n="sec_plugins_note">CLI commands install into the <code>web</code> profile (for <code>dsh web</code>); for the Desktop app, install directly from the in-app plugin manager</p>
       </div>
 
       <ol class="entry-list">
@@ -125,10 +125,10 @@
             </div>
           </div>
           <div class="entry-body">
-            <p data-i18n="split_desc">Run several <strong>live</strong> DSH sessions side by side in a resizable grid (up to 5&times;6 tiles). Every cell carries a full composer with image and file attachments, model and reasoning selectors, slash commands, in-tile permission approvals, session or project pinning, and persistent per-tile zoom.</p>
+            <p data-i18n="split_desc">Run several <strong>live</strong> DSH sessions side by side in a resizable grid (picker up to 5&times;6; default cap 10 cells, adjustable to 30 in Settings). Every cell carries a full composer with image and file attachments, model and reasoning selectors, slash commands, in-tile permission approvals, session or project pinning, and persistent per-tile zoom.</p>
             <div class="cmd-line">
-              <code>dsh plugin add @metal-huang/dsh-workspace-split</code>
-              <button type="button" class="copy-btn" data-copy="dsh plugin add @metal-huang/dsh-workspace-split" data-i18n-copy>Copy</button>
+              <code>dsh plugin --profile web add @metal-huang/dsh-workspace-split</code>
+              <button type="button" class="copy-btn" data-copy="dsh plugin --profile web add @metal-huang/dsh-workspace-split" data-i18n-copy>Copy</button>
             </div>
           </div>
         </li>
@@ -145,8 +145,8 @@
           <div class="entry-body">
             <p data-i18n="recap_desc">Read-only fork-aware session recaps mounted natively inside DSH 0.3+ <code>SessionPanel</code> (with an identical right-margin dock fallback on DSH 0.2.2), sidebar fork-tree nesting, and automatic naming for diverged branches. Runs in <strong>pure Node.js with zero Python or external CLI dependencies</strong>.</p>
             <div class="cmd-line">
-              <code>dsh plugin add dsh-session-recap</code>
-              <button type="button" class="copy-btn" data-copy="dsh plugin add dsh-session-recap" data-i18n-copy>Copy</button>
+              <code>dsh plugin --profile web add dsh-session-recap</code>
+              <button type="button" class="copy-btn" data-copy="dsh plugin --profile web add dsh-session-recap" data-i18n-copy>Copy</button>
             </div>
           </div>
         </li>
@@ -163,8 +163,8 @@
           <div class="entry-body">
             <p data-i18n="wit_desc">Context-aware prompt completion (Prompt Wit / 妙思) inside the DSH composer. Turns terse follow-up drafts into explicit next instructions using the active thread without restating settled background, preserving paths, numbers, and code identifiers verbatim via a read-only side call with one-click revert.</p>
             <div class="cmd-line">
-              <code>dsh plugin add dsh-prompt-wit</code>
-              <button type="button" class="copy-btn" data-copy="dsh plugin add dsh-prompt-wit" data-i18n-copy>Copy</button>
+              <code>dsh plugin --profile web add dsh-prompt-wit</code>
+              <button type="button" class="copy-btn" data-copy="dsh plugin --profile web add dsh-prompt-wit" data-i18n-copy>Copy</button>
             </div>
           </div>
         </li>
@@ -253,11 +253,11 @@
         </div>
         <div class="faq-item">
           <dt data-i18n="q3">Does <code>dsh-session-recap</code> require Python or external zstd binaries?</dt>
-          <dd data-i18n="a3">No. It runs in pure Node.js using built-in zstd decoding (Node 22.15+) and never mutates or appends turns to the underlying session log.</dd>
+          <dd data-i18n="a3">No. It runs in pure Node.js with zero Python or external zstd CLI dependencies, reading session events read-only through the host DSH session service and never mutating or appending conversation turns.</dd>
         </div>
         <div class="faq-item">
           <dt data-i18n="q4">How are these plugins verified before release?</dt>
-          <dd data-i18n="a4">All three plugins are verified with <a href="/dsh/toolchain/"><code>dsh-plugin-toolchain</code></a> (<code>dsh-plugin-e2e</code>, <code>dsh-isolated-env</code>, <code>dsh-llm-mock</code>, and <code>dsh-plugin-publish-check</code>) against throwaway isolated <code>DSH_HOME</code> instances with zero real API keys.</dd>
+          <dd data-i18n="a4">All three plugins are verified with <a href="/dsh/toolchain/"><code>dsh-plugin-e2e</code></a> (which internally uses <code>dsh-isolated-env</code> and <code>dsh-llm-mock</code>) against throwaway isolated <code>DSH_HOME</code> instances with zero real API keys, paired with each repo's own <code>scripts/check-pack.mjs</code> package-surface check.</dd>
         </div>
       </dl>
     </section>
@@ -280,11 +280,11 @@
         intro: '面向 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness（DSH）</a> 的开源插件与工程基建：包含三款覆盖多会话分屏、分叉树回顾与上下文补全的生产级插件，以及四层 14 包的离线安全验货、状态隔离 E2E 与交替配对基准工具链。',
         head_toolchain_link: '查看 14 包工具链架构指南',
         sec_plugins: '终端用户插件',
-        sec_plugins_note: '桌面端与 Web 端共用同一份 npm 构建产物',
+        sec_plugins_note: 'CLI 命令安装至 <code>web</code> profile（用于 <code>dsh web</code>）；Desktop 应用请直接在桌面端插件管理界面安装',
         split_role: '多会话实时分屏网格',
-        split_desc: '在同一窗口内将多个<strong>正在运行</strong>的 DSH 会话并排成可拖拽缩放网格（最高 5&times;6 格）。每个格子都具备完整输入框、图片与文件附件、模型与推理等级选择、斜杠命令、格内权限审批、按会话或按项目钉住，以及持久化单格缩放。',
+        split_desc: '在同一窗口内将多个<strong>正在运行</strong>的 DSH 会话并排成可拖拽缩放网格（选择器最大 5&times;6，默认上限 10 格、可在设置调高至 30 格）。每个格子都具备完整输入框、图片与文件附件、模型与推理等级选择、斜杠命令、格内权限审批、按会话或按项目钉住，以及持久化单格缩放。',
         recap_role: '分叉感知回顾，纯 Node.js',
-        recap_desc: '面向 DSH 分叉工作流的只读会话回顾：在 DSH 0.3+ 原生挂载至右侧 <code>SessionPanel</code>（DSH 0.2.2 自动同位降级），支持侧栏分叉树折叠嵌套与发散分支自动起名。<strong>纯 Node.js 实现，零 Python 或外部 CLI 依赖</strong>。',
+        recap_desc: '面向 DSH 分叉工作流的只读会话回顾：在 DSH 0.3+ 原生挂载至右侧 <code>SessionPanel</code>（DSH 0.2.2 自动同位降级），支持侧栏分叉树嵌套（可展开/折叠）与发散分支自动起名。<strong>纯 Node.js 实现，零 Python 或外部 CLI 依赖</strong>。',
         wit_role: '输入框上下文提示词消歧',
         wit_desc: 'DSH 输入框内的上下文提示词补全（妙思 / Prompt Wit）。基于当前会话上下文把随手写的短草稿补全为清晰的下一句指令，不复述既定背景，逐字保留路径、版本号与代码标识符；通过只读旁路调用完成，不污染主会话且支持一键回退。',
         sec_toolchain: '插件研发与安全验证工具链',
@@ -310,9 +310,9 @@
         q2: '<code>dsh-prompt-wit</code> 和普通静态提示词模板插件有什么区别？',
         a2: '静态模板库只做占位符替换；<code>dsh-prompt-wit</code> 会读取当前会话上下文，把「按刚才说的改」「沿用上面结构」这类省略指代补全为明确指令，同时强制逐字保留文件路径、版本号、数字与代码标识符。',
         q3: '<code>dsh-session-recap</code> 需要安装 Python 或外部 zstd 命令行吗？',
-        a3: '不需要。它完全基于 Node.js 22.15+ 内置 zstd 解码能力运行，且所有回顾请求均为只读旁路调用，不会改写或污染原会话记录。',
+        a3: '不需要。它以纯 Node.js 运行，零 Python 与外部 zstd CLI 依赖，通过宿主 DSH 会话服务只读读取事件，且所有回顾请求均为只读旁路调用，不会改写或追加原会话消息。',
         q4: '这三款插件是如何完成发版前验证的？',
-        a4: '三款插件均接入 <a href="/dsh/toolchain/"><code>dsh-plugin-toolchain</code></a>（<code>dsh-plugin-e2e</code>、<code>dsh-isolated-env</code>、<code>dsh-llm-mock</code>、<code>dsh-plugin-publish-check</code>），在一次性隔离 <code>DSH_HOME</code> 与本地 Mock LLM 下完成浏览器与接口回归，无需真实 API Key。',
+        a4: '三款插件均接入 <a href="/dsh/toolchain/"><code>dsh-plugin-e2e</code></a>（内部使用 <code>dsh-isolated-env</code> 与 <code>dsh-llm-mock</code>），在一次性隔离 <code>DSH_HOME</code> 与本地 Mock LLM 下完成浏览器与接口回归（无需真实 API Key），并配合各仓自带的 <code>scripts/check-pack.mjs</code> 发版包面检查。',
         footer_note: 'DeepSeek Harness 开源生态 · 由 metal-huang 维护'
       };
       var EN = { title: document.title };

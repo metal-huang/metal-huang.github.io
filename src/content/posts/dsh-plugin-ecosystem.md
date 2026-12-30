@@ -20,7 +20,7 @@ While building three production plugins for DeepSeek Harness (DSH), we extracted
 
 ## The three end-user plugins
 
-- **`@metal-huang/dsh-workspace-split`**: resizable live multi-session grid (up to 5x6 tiles) where every tile runs a full composer, attachments, slash commands, in-tile permission approvals, and per-tile zoom persistence.
+- **`@metal-huang/dsh-workspace-split`**: resizable live multi-session grid (picker up to 5×6; default cap 10 cells, adjustable to 30 in Settings) where every tile runs a full composer, attachments, slash commands, in-tile permission approvals, and per-tile zoom persistence.
 - **`dsh-session-recap`**: pure Node.js fork-aware session recaps mounted natively inside DSH 0.3+ `SessionPanel` (with an identical right-margin dock fallback on 0.2.2), sidebar fork-tree nesting, and branch auto-naming with zero Python dependencies.
 - **`dsh-prompt-wit`** (Prompt Wit / 妙思): context-aware composer completion that disambiguates terse follow-up drafts in place with verbatim fact-fidelity checks and one-click revert without dirtying the main thread.
 
@@ -48,8 +48,8 @@ While building three production plugins for DeepSeek Harness (DSH), we extracted
 
 ## 三款终端用户插件
 
-- **`@metal-huang/dsh-workspace-split`**：可拖拽缩放的多会话实时分屏网格（最高 5x6 格），每格自带完整输入框、附件、斜杠命令、格内权限审批与单格缩放持久化。
-- **`dsh-session-recap`**：纯 Node.js 实现的分叉感知会话回顾，在 DSH 0.3+ 原生接入右侧 `SessionPanel`（0.2.2 自动同位降级），支持侧栏分叉树折叠与分支自动起名，零 Python 依赖。
+- **`@metal-huang/dsh-workspace-split`**：可拖拽缩放的多会话实时分屏网格（选择器最大 5×6，默认上限 10 格、可在设置调高至 30 格），每格自带完整输入框、附件、斜杠命令、格内权限审批与单格缩放持久化。
+- **`dsh-session-recap`**：纯 Node.js 实现的分叉感知会话回顾，在 DSH 0.3+ 原生接入右侧 `SessionPanel`（0.2.2 自动同位降级），支持侧栏分叉树嵌套（可展开/折叠）与分支自动起名，零 Python 依赖。
 - **`dsh-prompt-wit`**（妙思）：DSH 输入框上下文提示词补全与消歧，就地补全省略指代并做逐字事实保真校验，只读旁路不污染主会话且支持一键回退。
 
 ## 四层 14 包工程工具链

@@ -114,10 +114,10 @@
           <button type="button" role="tab" data-tier="minimal" aria-selected="false" data-i18n="tier_minimal">Minimal repo</button>
           <button type="button" role="tab" data-tier="e2e" aria-selected="false" data-i18n="tier_e2e">Full E2E &amp; bench</button>
         </div>
-        <p class="tier-desc" id="tier-desc" data-i18n="tier_host_desc">Pure-JS DSH plugin entry with native SkillProvider and 5 strictly read-only Agent tools. Adds zero Playwright binaries and zero install scripts.</p>
+        <p class="tier-desc" id="tier-desc" data-i18n="tier_host_desc">Pure-JS DSH plugin entry with native SkillProvider and 5 strictly read-only Agent tools. Adds zero Playwright binaries and zero install scripts. For dsh web (web profile); install Desktop plugins directly via the Desktop app's plugin manager.</p>
         <div class="cmd-line">
-          <code id="tier-cmd">dsh plugin add dsh-plugin-toolchain</code>
-          <button type="button" class="copy-btn" id="tier-copy" data-copy="dsh plugin add dsh-plugin-toolchain" data-i18n-copy>Copy</button>
+          <code id="tier-cmd">dsh plugin --profile web add dsh-plugin-toolchain</code>
+          <button type="button" class="copy-btn" id="tier-copy" data-copy="dsh plugin --profile web add dsh-plugin-toolchain" data-i18n-copy>Copy</button>
         </div>
       </div>
     </section>
@@ -148,7 +148,7 @@
             <tr data-row-layer="L0">
               <td class="col-layer">L0</td>
               <td class="col-pkg"><a href="https://www.npmjs.com/package/dsh-plugin-toolchain">dsh-plugin-toolchain</a></td>
-              <td data-i18n="p_toolchain">Pure-JS DSH plugin entry: native <code>SkillProvider</code>, 5 read-only Agent tools (<code>audit_package</code>, <code>diagnose</code>, <code>publish_check</code>, <code>compat</code>, <code>preflight</code>), workspace bootstrapper (<code>minimal</code> / <code>e2e</code>), and unified CLI. Zero Playwright or native build deps.</td>
+              <td data-i18n="p_toolchain">Pure-JS DSH plugin entry: native <code>SkillProvider</code>, 5 read-only Agent tools (<code>dsh_toolchain_audit_package</code>, <code>dsh_toolchain_diagnose</code>, <code>dsh_toolchain_publish_check</code>, <code>dsh_toolchain_compat</code>, <code>dsh_toolchain_preflight</code>), workspace bootstrapper (<code>minimal</code> / <code>e2e</code>), and unified CLI. Zero Playwright or native build deps.</td>
             </tr>
             <tr data-row-layer="L1">
               <td class="col-layer">L1</td>
@@ -241,9 +241,9 @@
     (function () {
       var TIERS = {
         host: {
-          cmd: 'dsh plugin add dsh-plugin-toolchain',
-          en: 'Pure-JS DSH plugin entry with native SkillProvider and 5 strictly read-only Agent tools. Adds zero Playwright binaries and zero install scripts.',
-          zh: '装入 DSH 宿主的纯 JS 极轻入口，自带原生 SkillProvider 与 5 个纯只读 Agent 工具，不引入 Playwright 浏览器与安装期脚本。'
+          cmd: 'dsh plugin --profile web add dsh-plugin-toolchain',
+          en: "Pure-JS DSH plugin entry with native SkillProvider and 5 strictly read-only Agent tools. Adds zero Playwright binaries and zero install scripts. For dsh web (web profile); install Desktop plugins directly via the Desktop app's plugin manager.",
+          zh: '装入 DSH 宿主的纯 JS 极轻入口，自带原生 SkillProvider 与 5 个纯只读 Agent 工具，不引入 Playwright 浏览器与安装期脚本。该命令用于 dsh web（web profile）；Desktop 应用请直接在桌面端插件管理界面安装。'
         },
         audit: {
           cmd: 'npx dsh-plugin-toolchain audit <npm-package-spec> --deps-tree',
@@ -287,7 +287,7 @@
         th_layer: '层级',
         th_pkg: 'npm 包名',
         th_resp: '核心职责',
-        p_toolchain: '纯 JS DSH 插件入口：内置原生 <code>SkillProvider</code>、5 个纯只读 Agent 工具（<code>audit_package</code>、<code>diagnose</code>、<code>publish_check</code>、<code>compat</code>、<code>preflight</code>）、分层引导器（<code>minimal</code> / <code>e2e</code>）与统一 CLI，零 Playwright 或原生编译依赖。',
+        p_toolchain: '纯 JS DSH 插件入口：内置原生 <code>SkillProvider</code>、5 个纯只读 Agent 工具（<code>dsh_toolchain_audit_package</code>、<code>dsh_toolchain_diagnose</code>、<code>dsh_toolchain_publish_check</code>、<code>dsh_toolchain_compat</code>、<code>dsh_toolchain_preflight</code>）、分层引导器（<code>minimal</code> / <code>e2e</code>）与统一 CLI，零 Playwright 或原生编译依赖。',
         p_publish: '发布契约校验与零执行 npm 包安全审计器：校验元数据、包根目录唯一英文 <code>README.md</code>、真实 tarball 条目、二进制魔数（含改后缀伪装）、wasm、夹带 <code>node_modules</code> 与递归传递依赖安装钩子。',
         p_compat: 'DSH 运行时版本探测、能力指纹采集与可复用的清单/Profile 兼容性检查。',
         p_diagnose: '排查「插件已装但不生效」：检查依赖、软链、<code>dsh.bundle</code>、<code>cordis.patch.yml</code>、客户端入口及官方 <code>--dump-config</code> 告警。',

@@ -11,15 +11,16 @@
 
 - [GitHub repository](https://github.com/metal-huang/opencode-doom-loop-detector): Source code, tests, and release history.
 - [npm package](https://www.npmjs.com/package/opencode-doom-loop-detector): Install via `opencode plugin add opencode-doom-loop-detector@latest`.
-- [Design specification](https://github.com/metal-huang/opencode-doom-loop-detector/blob/main/docs/design.md): Detection semantics, thresholds, permissions, restart fold, cost (~0.1 ms/call), and memory bounds.
-- [Upstream PR #61328](https://github.com/anomalyco/opencode/pull/61328): Built-in opencode v2 implementation sharing the identical `detector.ts` and `fold.ts` core with standalone v0.4.0 (Signals A/B/C/D, repeated argument-validation failure counting, 3-segment Signal C sliding window, and same-message guard).
+- [Design specification](https://github.com/metal-huang/opencode-doom-loop-detector/blob/main/docs/design.md): Detection semantics, thresholds, permissions, restart fold, overhead profile, and memory bounds.
+- [Upstream PR #61328](https://github.com/anomalyco/opencode/pull/61328): Proposed built-in opencode v2 implementation (open, unmerged; shares the identical `detector.ts` and `fold.ts` core with standalone v0.4.0 — Signals A/B/C/D, repeated argument-validation failure counting, 3-segment Signal C sliding window, and same-message guard).
 - [Upstream Issue #59339](https://github.com/anomalyco/opencode/issues/59339): Main tracking issue consolidating external v2 doom-loop reports.
 - [Upstream Issue #61578](https://github.com/anomalyco/opencode/issues/61578): Quantified v2.2.5 incident (923 repeated calls).
 
 ## Quick Facts
 
-- **Same-message guard**: 3 identical calls inside one assistant message → permission ask.
-- **Signal A**: Per-signature (tool + canonical JSON input) byte-identical output streak → warn at 3, permission ask after 6.
-- **Signal B**: ≥3-line output novelty against a bounded 10k 16-char line-hash store → warn at 3/5, surgical ask at 8 (when A ≥ 3), circuit breaker at 12.
-- **Signal C**: Per-signature normalized failure-equivalence streak accumulated across the current and previous two user-turn model-output segments (including repeated identical argument-validation rejections; clears on same-signature success or workspace file changes) → warn at 4, permission ask after 6.
-- **Signal D**: 0–2 line short-output periodic cycles (period 2–16, ≥3 periods, ≥2 distinct outputs) → soft synthetic warning only, never blocks.
+- **Same-message guard**: 3 identical-signature calls inside one assistant message (not required to be consecutive) → permission ask before the 3rd emission.
+- **Signal A**: Per-signature (tool + canonical JSON input; shell ignores top-level `description`) byte-identical output streak → warn at 3, permission ask after 6 (before the 7th emission).
+- **Signal B**: ≥3-line (non-blank/non-separator) output novelty against a bounded 10k 16-char line-hash store (tightened to 1,000 on run end, oldest-half FIFO eviction) → warn at 3/5, surgical ask after 8 (before the 9th emission, when A ≥ 3), circuit breaker ask after 12 (before the 13th emission).
+- **Signal C**: Per-signature normalized failure-equivalence streak accumulated across the current and previous two user-turn model-output segments (including repeated identical argument-validation rejections; clears on same-signature success or workspace file changes) → warn at 4, permission ask after 6 (before the 7th emission).
+- **Signal D**: 0–2 line short-output periodic cycles (period 2–16, ≥3 periods, ≥2 distinct outputs) → soft synthetic `<system-update>` warning only, never blocks.
+- **Unobserved layer & exemptions**: `question` and running background `shell` calls bypass A/B/C/D and raise a one-time `doom_loop` permission ask after 6 accountings (before the 7th emission); outer Code Mode `execute` calls are exempt.
